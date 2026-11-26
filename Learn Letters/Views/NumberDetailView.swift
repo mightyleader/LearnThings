@@ -16,38 +16,39 @@ struct NumberDetailView: View {
     var onDetailPlayPause: () -> Void
     var onExit: () -> Void
     var onSpeak: () -> Void
-    private let numberHeightRatio: CGFloat = 0.50
     @Environment(\.colorScheme) private var colorScheme
-    private let wordHeightRatio: CGFloat = 0.15
-    private let vStackSpacingRatio: CGFloat = 0.05
-    private let dotsAreaHeight: CGFloat = 92
 
     var body: some View {
         GeometryReader { geo in
-            let numberSize = geo.size.height * numberHeightRatio
-            let wordSize   = geo.size.height * wordHeightRatio
-            let topInset   = geo.size.height * 0.08
+            let contentHeight = geo.size.height * 0.88
+            let contentWidth = geo.size.width * 0.90
+            let numberHeight = contentHeight * 0.54
+            let wordHeight = contentHeight * 0.18
+            let dotsSize = CGSize(width: contentWidth, height: contentHeight * 0.20)
 
             ZStack {
-                Color.appBackground.ignoresSafeArea()
+                AppBackground().ignoresSafeArea()
                 
                 Button(action: onSpeak) {
-                    VStack(alignment: .center, spacing: geo.size.height * vStackSpacingRatio) {
+                    VStack(alignment: .center, spacing: contentHeight * 0.04) {
                         Text(currentNumber.displayNumber)
-                            .font(.system(size: numberSize, weight: .bold, design: .rounded))
+                            .font(.system(size: numberHeight * 0.8, weight: .bold, design: .rounded))
                             .foregroundStyle(currentNumber.color.adaptedForDarkMode(colorScheme))
-                            .padding()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.2)
+                            .frame(width: contentWidth, height: numberHeight)
 
                         Text(currentNumber.word)
-                            .font(.system(size: wordSize, weight: .bold, design: .default))
+                            .font(.system(size: wordHeight * 0.7, weight: .bold, design: .default))
                             .foregroundStyle(.primary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .frame(width: contentWidth, height: wordHeight)
                         
-                        dotsForNumber(currentNumber.number)
-                            .frame(height: dotsAreaHeight, alignment: .top)
-                        Spacer()
+                        dotsForNumber(currentNumber.number, in: dotsSize)
+                            .frame(width: dotsSize.width, height: dotsSize.height)
                     }
-                    .padding(.top, topInset)
-                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                    .frame(width: geo.size.width, height: geo.size.height)
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
@@ -97,27 +98,19 @@ struct NumberDetailView: View {
         }
     }
     
-    private func dotsForNumber(_ number: Int) -> some View {
-        // Handle zero case - return empty view
-        if number == 0 {
-            return AnyView(EmptyView())
-        }
-        
-        let dotsPerRow: Int
-        if number <= 5 {
-            dotsPerRow = number
-        } else {
-            dotsPerRow = 5
-        }
-        
-        let rows = (number + dotsPerRow - 1) / dotsPerRow
-        let dotSize: CGFloat = 50
-        
-        return AnyView(
-            VStack(spacing: 16) {
+    @ViewBuilder
+    private func dotsForNumber(_ number: Int, in size: CGSize) -> some View {
+        if number > 0 {
+            let dotsPerRow = min(number, 5)
+            let rows = (number + dotsPerRow - 1) / dotsPerRow
+            let spacing = min(16, size.height * 0.12)
+            let dotSize = max(0, min(50,
+                (size.height - CGFloat(rows - 1) * spacing) / CGFloat(rows),
+                (size.width - CGFloat(dotsPerRow - 1) * spacing) / CGFloat(dotsPerRow)))
+
+            VStack(spacing: spacing) {
                 ForEach(0..<rows, id: \.self) { row in
-                    HStack(spacing: 16) {
-                        Spacer()
+                    HStack(spacing: spacing) {
                         ForEach(0..<dotsPerRow, id: \.self) { col in
                             if row * dotsPerRow + col < number {
                                 Circle()
@@ -125,12 +118,10 @@ struct NumberDetailView: View {
                                     .frame(width: dotSize, height: dotSize)
                             }
                         }
-                        Spacer()
                     }
                 }
             }
-            .padding(.horizontal, 20)
-        )
+        }
     }
 
 }

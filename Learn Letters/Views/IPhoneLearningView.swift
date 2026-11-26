@@ -108,7 +108,7 @@ private struct IPhoneCardPager: View {
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .background(Color.appBackground)
+        .background(AppBackground())
         .navigationTitle(mode.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -195,15 +195,7 @@ private struct IPhoneCardPager: View {
             }
         case .colours:
             let card = ColourCard.samples[index]
-            VStack {
-                Text(card.label)
-                    .font(.system(size: 54, weight: .bold, design: .default))
-                    .foregroundStyle(card.kind.labelColor)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(card.color)
-            .clipShape(RoundedRectangle(cornerRadius: 28))
-            .padding(24)
+            IPhoneColourCard(card: card)
         case .random:
             EmptyView()
         }

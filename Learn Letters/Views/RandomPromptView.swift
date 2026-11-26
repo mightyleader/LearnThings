@@ -6,6 +6,9 @@
 //
 
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 private enum RandomPromptSymbol: Equatable {
     case letter(String)
@@ -81,8 +84,12 @@ struct RandomPromptView: View {
     var onBackToModeSelection: () -> Void
 
     @State private var prompt = RandomPrompt.random()
+    @State private var isAutoPlaying = false
+    @State private var autoPlayTimer: Timer?
+    @State private var autoPlayStartedAt: Date?
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isPromptFocused: Bool
+    private let autoPlayInterval: TimeInterval = 4
 
     var body: some View {
         GeometryReader { geo in
@@ -94,44 +101,102 @@ struct RandomPromptView: View {
             let canvasHeight = max(0, geo.size.height - (verticalInset * 2) - (contentSpacing * 3) - answerHeight)
 
             ZStack {
-                (prompt.isColourOnly ? prompt.displayColor : Color.appBackground).ignoresSafeArea()
+                AppBackground().ignoresSafeArea()
                 
                 Button(action: handlePrimaryAction) {
-                    VStack(spacing: contentSpacing) {
-                        Spacer(minLength: verticalInset)
+                    Group {
+                        if prompt.isColourOnly {
+                            colourCard
+                        } else {
+                            VStack(spacing: contentSpacing) {
+                                Spacer(minLength: verticalInset)
 
-                        promptSymbol(in: CGSize(width: canvasWidth, height: canvasHeight))
-                        .frame(width: canvasWidth, height: canvasHeight)
+                                promptSymbol(in: CGSize(width: canvasWidth, height: canvasHeight))
+                                    .frame(width: canvasWidth, height: canvasHeight)
 
-                        Text(prompt.answerText)
-                            .font(.system(size: answerSize, weight: .bold, design: .default))
-                            .foregroundStyle(prompt.isColourOnly ? prompt.colourKind.labelColor : .primary)
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.5)
-                            .lineLimit(2)
-                            .padding(.horizontal, geo.size.width * 0.08)
-                            .frame(height: answerHeight)
+                                Text(prompt.answerText)
+                                    .font(.system(size: answerSize, weight: .bold, design: .default))
+                                    .foregroundStyle(.primary)
+                                    .multilineTextAlignment(.center)
+                                    .minimumScaleFactor(0.5)
+                                    .lineLimit(2)
+                                    .padding(.horizontal, geo.size.width * 0.08)
+                                    .frame(height: answerHeight)
 
-                        Spacer(minLength: verticalInset)
+                                Spacer(minLength: verticalInset)
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
                     }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .contentShape(Rectangle())
                 }
+                #if os(tvOS)
+                .buttonStyle(.borderless)
+                #else
                 .buttonStyle(.plain)
+                #endif
                 .frame(width: geo.size.width, height: geo.size.height)
                 .focusEffectDisabled()
                 .focused($isPromptFocused)
                 .contentShape(Rectangle())
+
+                #if os(tvOS)
+                if let autoPlayStartedAt {
+                    AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
+                        .padding(8)
+                        .background(.black.opacity(0.7), in: Circle())
+                        .environment(\.colorScheme, .dark)
+                        .padding(24)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .allowsHitTesting(false)
+                }
+                #endif
             }
             .onAppear {
                 isPromptFocused = true
             }
             #if os(tvOS)
-            .onPlayPauseCommand(perform: handlePrimaryAction)
+            .onPlayPauseCommand(perform: toggleAutoPlay)
             .onExitCommand(perform: onBackToModeSelection)
             #endif
         }
         .environment(\.isFocusEffectEnabled, false)
+        .focusEffectDisabled(true)
+        #if os(iOS)
+        .navigationTitle("Random")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                HStack(spacing: 8) {
+                    if let autoPlayStartedAt {
+                        AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval, size: 26)
+                            .padding(.leading, 8)
+                    }
+                    Button(action: toggleAutoPlay) {
+                        Image(systemName: isAutoPlaying ? "pause.fill" : "play.fill")
+                            .frame(width: 44, height: 44)
+                    }
+                    .fixedSize()
+                    .accessibilityLabel(isAutoPlaying ? "Pause" : "Play")
+                }
+            }
+        }
+        #endif
+        .onDisappear(perform: stopAutoPlay)
+    }
+
+    @ViewBuilder
+    private var colourCard: some View {
+        let card = ColourCard(kind: prompt.colourKind, color: prompt.displayColor)
+        #if os(iOS)
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            IPhoneColourCard(card: card)
+        } else {
+            FullScreenColourCard(card: card)
+        }
+        #else
+        FullScreenColourCard(card: card)
+        #endif
     }
 
     @ViewBuilder
@@ -195,6 +260,35 @@ struct RandomPromptView: View {
 
     private func handlePrimaryAction() {
         prompt = RandomPrompt.random(excluding: prompt)
+        if isAutoPlaying {
+            scheduleNextPrompt()
+        }
+    }
+
+    private func toggleAutoPlay() {
+        if isAutoPlaying {
+            stopAutoPlay()
+        } else {
+            isAutoPlaying = true
+            scheduleNextPrompt()
+        }
+    }
+
+    private func scheduleNextPrompt() {
+        autoPlayTimer?.invalidate()
+        autoPlayStartedAt = Date()
+        let timer = Timer(timeInterval: autoPlayInterval, repeats: false) { _ in
+            handlePrimaryAction()
+        }
+        autoPlayTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func stopAutoPlay() {
+        isAutoPlaying = false
+        autoPlayTimer?.invalidate()
+        autoPlayTimer = nil
+        autoPlayStartedAt = nil
     }
 }
 

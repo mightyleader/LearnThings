@@ -17,7 +17,6 @@ struct ShapeGridView: View {
     var onSelectTile: (Int) -> Void
 
     private let columns = 4
-    private let focusColor = Color(red: 0.87, green: 0.94, blue: 1.0)
 
     var body: some View {
         GeometryReader { geo in
@@ -58,7 +57,7 @@ struct ShapeGridView: View {
                             .frame(width: cellWidth, height: cellHeight)
                             .background(
                                 RoundedRectangle(cornerRadius: AppLayout.gridTileCornerRadius, style: .continuous)
-                                    .fill(isFocused ? focusColor : Color.clear)
+                                    .fill(isFocused ? Color.gridFocusBackground(for: colorScheme) : Color.clear)
                             )
                         }
                         .buttonStyle(.borderless)
@@ -73,7 +72,7 @@ struct ShapeGridView: View {
             .frame(width: geo.size.width, height: geo.size.height)
             .padding(.top, outerTopPadding)
             .padding(.bottom, outerBottomPadding)
-            .background(Color.appBackground)
+            .background(AppBackground())
             .environment(\.isFocusEffectEnabled, false)
             #if os(tvOS)
             .onMoveCommand { direction in

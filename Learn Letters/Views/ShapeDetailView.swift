@@ -26,7 +26,7 @@ struct ShapeDetailView: View {
             let symbolSize = symbolFrame(for: currentShape.kind, in: geo.size)
 
             ZStack {
-                Color.appBackground.ignoresSafeArea()
+                AppBackground().ignoresSafeArea()
 
                 Button(action: onSpeak) {
                     ShapeSymbolView(kind: currentShape.kind, color: currentShape.color.adaptedForDarkMode(colorScheme))

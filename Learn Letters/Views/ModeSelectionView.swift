@@ -11,28 +11,8 @@ struct ModeSelectionView: View {
     @Binding var selectedMode: AppMode?
     @Binding var voicesEnabled: Bool
     var onOpenVoiceSettings: () -> Void = {}
-    @Environment(\.colorScheme) private var colorScheme
     @FocusState private var focusedButton: ModeButton?
     @State private var lastFocusedBottomMode: ModeButton = .shapes
-
-    private let cardCornerRadius: CGFloat = 22
-    private var buttonBase: Color {
-        colorScheme == .dark
-            ? Color(red: 0.12, green: 0.14, blue: 0.18)
-            : Color(red: 0.97, green: 0.98, blue: 1.0)
-    }
-
-    private var buttonBorder: Color {
-        colorScheme == .dark
-            ? Color.white.opacity(0.2)
-            : Color(red: 0.88, green: 0.90, blue: 0.94)
-    }
-
-    private var inkColor: Color {
-        colorScheme == .dark
-            ? .white
-            : Color(red: 0.18, green: 0.22, blue: 0.32)
-    }
 
     enum ModeButton {
         case letters
@@ -121,16 +101,7 @@ struct ModeSelectionView: View {
                             }
                         }
                         .font(.system(size: geo.size.height * 0.05, weight: .semibold, design: .default))
-                        .foregroundStyle(inkColor)
                         .frame(width: voiceWidth, height: voiceHeight)
-                        .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .fill(buttonBase)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .strokeBorder(buttonBorder, lineWidth: 1)
-                        }
                     }
                     .focused($focusedButton, equals: .voice)
                 }
@@ -138,7 +109,10 @@ struct ModeSelectionView: View {
                 Spacer(minLength: geo.size.height * 0.035)
             }
             .frame(width: geo.size.width, height: geo.size.height)
-            .background(Color.appBackground)
+            .background {
+                AppBackground().ignoresSafeArea()
+            }
+            .buttonStyle(.automatic)
             .onAppear {
                 if focusedButton == nil {
                     focusedButton = .letters
@@ -201,22 +175,12 @@ struct ModeSelectionView: View {
             VStack(spacing: height * 0.08) {
                 Image(systemName: mode.systemImage)
                     .font(.system(size: height * 0.42, weight: .semibold))
-                    .foregroundStyle(inkColor)
 
                 Text(subtitle)
                     .font(.system(size: subtitleSize, weight: .semibold, design: .default))
-                    .foregroundStyle(inkColor)
                     .textCase(.lowercase)
             }
             .frame(width: width, height: height)
-            .background(
-                RoundedRectangle(cornerRadius: cardCornerRadius + 10, style: .continuous)
-                    .fill(buttonBase)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: cardCornerRadius + 10, style: .continuous)
-                    .strokeBorder(buttonBorder, lineWidth: 1)
-            }
         }
         .focused($focusedButton, equals: modeFocus(mode))
     }

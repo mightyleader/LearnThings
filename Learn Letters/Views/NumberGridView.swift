@@ -9,6 +9,7 @@ import SwiftUI
 
 struct NumberGridView: View {
     let numbers: [NumberCard]
+    @Environment(\.colorScheme) private var colorScheme
     @FocusState var focusedTarget: FocusTarget?
     var onBackToModeSelection: () -> Void
     var onGridMove: (NavigationDirection) -> Void
@@ -56,12 +57,12 @@ struct NumberGridView: View {
                             } label: {
                                 Text(item.displayNumber)
                                     .font(.system(size: fontSize, weight: .bold, design: .rounded))
-                                    .foregroundStyle(item.color)
+                                    .foregroundStyle(item.color.adaptedForDarkMode(colorScheme))
                                     .tracking(item.number == 10 ? -1 : 0)
                                     .frame(width: tileWidth, height: cellHeight, alignment: .center)
                                     .background(
                                         RoundedRectangle(cornerRadius: AppLayout.gridTileCornerRadius, style: .continuous)
-                                            .fill(isFocused ? Color(red: 0.87, green: 0.94, blue: 1.0) : Color.clear)
+                                            .fill(isFocused ? Color.gridFocusBackground(for: colorScheme) : Color.clear)
                                     )
                             }
                             .buttonStyle(.borderless)

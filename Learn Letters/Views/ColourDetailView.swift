@@ -5,6 +5,41 @@
 
 import SwiftUI
 
+struct FullScreenColourCard: View {
+    let card: ColourCard
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                card.color.ignoresSafeArea()
+                Text(card.label)
+                    .font(.system(size: min(geo.size.height * 0.21, geo.size.width * 0.18), weight: .bold, design: .default))
+                    .foregroundStyle(card.kind.labelColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, geo.size.width * 0.08)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+struct IPhoneColourCard: View {
+    let card: ColourCard
+
+    var body: some View {
+        Text(card.label)
+            .font(.system(size: 54, weight: .bold, design: .default))
+            .foregroundStyle(card.kind.labelColor)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(card.color)
+            .clipShape(RoundedRectangle(cornerRadius: 28))
+            .padding(24)
+    }
+}
+
 struct ColourDetailView: View {
     let currentColour: ColourCard
     @FocusState var focusedTarget: FocusTarget?
@@ -18,15 +53,8 @@ struct ColourDetailView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                currentColour.color.ignoresSafeArea()
-                
                 Button(action: onSpeak) {
-                    Text(currentColour.label)
-                        .font(.system(size: min(geo.size.height * 0.21, geo.size.width * 0.18), weight: .bold, design: .default))
-                        .foregroundStyle(currentColour.kind.labelColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, geo.size.width * 0.08)
+                    FullScreenColourCard(card: currentColour)
                         .frame(width: geo.size.width, height: geo.size.height)
                 }
                 .buttonStyle(.borderless)

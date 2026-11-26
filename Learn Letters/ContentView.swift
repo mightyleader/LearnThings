@@ -170,7 +170,7 @@ struct LetterContentView: View {
 
     var body: some View {
         ZStack {
-            Color.appBackground.ignoresSafeArea()
+            AppBackground().ignoresSafeArea()
 
             if showingGrid {
                 GridView(
@@ -379,7 +379,7 @@ struct NumberContentView: View {
 
     var body: some View {
         ZStack {
-            Color.appBackground.ignoresSafeArea()
+            AppBackground().ignoresSafeArea()
 
             if showingGrid {
                 NumberGridView(
@@ -703,7 +703,7 @@ private struct IPadLearningView: View {
         } detail: {
             NavigationStack {
                 ZStack {
-                    Color(uiColor: .systemBackground).ignoresSafeArea()
+                    AppBackground().ignoresSafeArea()
                     detailContent
                 }
                 .navigationTitle(detailTitle)
@@ -1092,7 +1092,7 @@ private struct IPadPosterPage<Content: View>: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
-            .background(Color(uiColor: .systemBackground))
+            .background(AppBackground())
         }
     }
 }
@@ -1150,11 +1150,7 @@ private struct LetterPosterGrid: View {
     }
 
     private func posterLetterColor(for card: LetterCard) -> Color {
-        if colorScheme == .dark && card.uppercaseLetter == "Z" {
-            return .white
-        }
-
-        return card.color
+        card.color.adaptedForDarkMode(colorScheme)
     }
 }
 
@@ -1180,7 +1176,7 @@ private struct NumberPosterGrid: View {
                         VStack(spacing: tileHeight * 0.05) {
                             Text(card.displayNumber)
                                 .font(.system(size: numberSize, weight: .bold, design: .rounded))
-                                .foregroundStyle(card.color)
+                                .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
                                 .minimumScaleFactor(0.6)
                                 .lineLimit(1)
 
@@ -1227,7 +1223,7 @@ private struct ShapePosterGrid: View {
                         onSelectShape(card.kind)
                     } label: {
                         VStack(spacing: tileHeight * 0.10) {
-                            ShapeSymbolView(kind: card.kind, color: card.color)
+                            ShapeSymbolView(kind: card.kind, color: card.color.adaptedForDarkMode(colorScheme))
                                 .frame(width: shapeSize(for: card.kind, baseWidth: shapeBase).width, height: shapeSize(for: card.kind, baseWidth: shapeBase).height)
                                 .frame(maxHeight: .infinity)
 
@@ -1368,6 +1364,7 @@ private struct IPadPlaceholderView: View {
 
 private struct IPadLetterDetailView: View {
     let card: LetterCard
+    @Environment(\.colorScheme) private var colorScheme
     let onSwipeLeft: () -> Void
     let onSwipeRight: () -> Void
 
@@ -1378,7 +1375,7 @@ private struct IPadLetterDetailView: View {
             VStack(spacing: 28) {
                 Text(card.uppercaseLetter)
                     .font(.system(size: symbolSize, weight: .bold, design: .rounded))
-                    .foregroundStyle(card.color)
+                    .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1401,6 +1398,7 @@ private struct IPadLetterDetailView: View {
 
 private struct IPadNumberDetailView: View {
     let card: NumberCard
+    @Environment(\.colorScheme) private var colorScheme
     let onSwipeLeft: () -> Void
     let onSwipeRight: () -> Void
 
@@ -1413,7 +1411,7 @@ private struct IPadNumberDetailView: View {
             VStack(spacing: 28) {
                 Text(card.displayNumber)
                     .font(.system(size: symbolSize, weight: .bold, design: .rounded))
-                    .foregroundStyle(card.color)
+                    .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1478,6 +1476,7 @@ private struct IPadNumberDetailView: View {
 
 private struct IPadShapeDetailView: View {
     let card: ShapeCard
+    @Environment(\.colorScheme) private var colorScheme
     let onSwipeLeft: () -> Void
     let onSwipeRight: () -> Void
 
@@ -1487,7 +1486,7 @@ private struct IPadShapeDetailView: View {
             let symbolSize = shapeSymbolSize(maxSize: maxSize)
 
             VStack(spacing: 28) {
-                ShapeSymbolView(kind: card.kind, color: card.color)
+                ShapeSymbolView(kind: card.kind, color: card.color.adaptedForDarkMode(colorScheme))
                     .frame(width: symbolSize.width, height: symbolSize.height)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -1526,19 +1525,7 @@ private struct IPadColourDetailView: View {
     let onSwipeRight: () -> Void
 
     var body: some View {
-        ZStack {
-            card.color.ignoresSafeArea()
-
-            GeometryReader { geometry in
-                Text(card.label)
-                    .font(.system(size: min(geometry.size.height * 0.21, geometry.size.width * 0.18), weight: .bold, design: .default))
-                    .foregroundStyle(card.kind.labelColor)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .padding(.horizontal, geometry.size.width * 0.08)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-            }
-        }
+        FullScreenColourCard(card: card)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .detailNavigationGestures(onBack: onSwipeRight, onForward: onSwipeLeft)
     }

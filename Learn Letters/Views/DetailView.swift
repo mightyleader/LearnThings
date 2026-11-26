@@ -24,7 +24,7 @@ struct DetailView: View {
             let wordSize   = geo.size.height * AppLayout.detailWordHeightRatio
 
             ZStack {
-                Color.appBackground.ignoresSafeArea()
+                AppBackground().ignoresSafeArea()
                 
                 Button(action: onSpeak) {
                     VStack(spacing: geo.size.height * AppLayout.detailVStackSpacingRatio) {
@@ -33,7 +33,7 @@ struct DetailView: View {
                             lowercase: currentLetter.lowercaseLetter,
                             separator: " ",
                             uppercaseColor: currentLetter.color.adaptedForDarkMode(colorScheme),
-                            lowercaseColor: currentLetter.color.adaptedForDarkMode(colorScheme).opacity(0.35),
+                            lowercaseColor: currentLetter.color.adaptedForDarkMode(colorScheme).opacity(colorScheme == .dark ? 0.85 : 0.35),
                             font: .system(size: letterSize, weight: .bold, design: .rounded),
                             minimumScaleFactor: 0.4,
                             horizontalInset: max(4, letterSize * 0.08)

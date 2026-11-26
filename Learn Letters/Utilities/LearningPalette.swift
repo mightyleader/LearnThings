@@ -168,15 +168,23 @@ enum LearningPalette {
     }
 }
 
+struct AppBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Color.appBackground(for: colorScheme)
+    }
+}
+
 extension Color {
-    static var appBackground: Color {
-        #if os(watchOS)
-        .black
-        #elseif os(tvOS)
-        Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
-        #else
-        Color(.systemBackground)
-        #endif
+    static func appBackground(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? .black : .white
+    }
+
+    static func gridFocusBackground(for scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 0.06, green: 0.12, blue: 0.20)
+            : Color(red: 0.87, green: 0.94, blue: 1.0)
     }
 
     /// Lightens card colours that lack contrast against a dark background (WCAG 4.5:1 against black).
