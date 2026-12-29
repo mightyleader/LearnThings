@@ -7,12 +7,13 @@ import SwiftUI
 
 struct FullScreenColourCard: View {
     let card: ColourCard
+    var showsLabel = true
 
     var body: some View {
         GeometryReader { geo in
             ZStack {
                 card.color.ignoresSafeArea()
-                Text(card.label)
+                Text(showsLabel ? card.label : "")
                     .font(.system(size: min(geo.size.height * 0.21, geo.size.width * 0.18), weight: .bold, design: .default))
                     .foregroundStyle(card.kind.labelColor)
                     .lineLimit(1)
@@ -26,10 +27,11 @@ struct FullScreenColourCard: View {
 
 struct IPhoneColourCard: View {
     let card: ColourCard
+    var showsLabel = true
     @ScaledMetric(relativeTo: .largeTitle) private var labelSize: CGFloat = 54
 
     var body: some View {
-        Text(card.label)
+        Text(showsLabel ? card.label : "")
             .font(.system(size: labelSize, weight: .bold, design: .default))
             .foregroundStyle(card.kind.labelColor)
             .lineLimit(1)

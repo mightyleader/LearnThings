@@ -154,7 +154,6 @@ struct RandomPromptView: View {
     @ViewBuilder
     private func promptContent(in size: CGSize) -> some View {
         let canvasWidth = size.width * 0.84
-        let answerSize = min(size.height * 0.085, size.width * 0.058)
         let verticalInset = size.height * 0.03
         let contentSpacing = size.height * 0.04
         let answerHeight = size.height * 0.12
@@ -170,13 +169,9 @@ struct RandomPromptView: View {
                     promptSymbol(in: CGSize(width: canvasWidth, height: canvasHeight))
                         .frame(width: canvasWidth, height: canvasHeight)
 
-                    Text(prompt.answerText)
-                        .font(.system(size: answerSize, weight: .bold, design: .default))
-                        .foregroundStyle(.primary)
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.5)
-                        .lineLimit(2)
-                        .padding(.horizontal, size.width * 0.08)
+                    // No caption: the child names what they see. The space is
+                    // kept so the symbol sits where it would with one.
+                    Color.clear
                         .frame(height: answerHeight)
 
                     Spacer(minLength: verticalInset)
@@ -191,12 +186,12 @@ struct RandomPromptView: View {
         let card = ColourCard(kind: prompt.colourKind, color: prompt.displayColor)
         #if os(iOS)
         if UIDevice.current.userInterfaceIdiom == .phone {
-            IPhoneColourCard(card: card)
+            IPhoneColourCard(card: card, showsLabel: false)
         } else {
-            FullScreenColourCard(card: card)
+            FullScreenColourCard(card: card, showsLabel: false)
         }
         #else
-        FullScreenColourCard(card: card)
+        FullScreenColourCard(card: card, showsLabel: false)
         #endif
     }
 
