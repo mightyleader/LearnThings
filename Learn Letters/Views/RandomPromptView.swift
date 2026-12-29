@@ -144,13 +144,7 @@ struct RandomPromptView: View {
 
                 #if os(tvOS)
                 if let autoPlayStartedAt {
-                    AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
-                        .padding(8)
-                        .background(.black.opacity(0.7), in: Circle())
-                        .environment(\.colorScheme, .dark)
-                        .padding(24)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-                        .allowsHitTesting(false)
+                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
                 }
                 #endif
             }
@@ -169,18 +163,7 @@ struct RandomPromptView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 8) {
-                    if let autoPlayStartedAt {
-                        AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval, size: 26)
-                            .padding(.leading, 8)
-                    }
-                    Button(action: toggleAutoPlay) {
-                        Image(systemName: isAutoPlaying ? "pause.fill" : "play.fill")
-                            .frame(width: 44, height: 44)
-                    }
-                    .fixedSize()
-                    .accessibilityLabel(isAutoPlaying ? "Pause" : "Play")
-                }
+                AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayInterval, toggle: toggleAutoPlay)
             }
         }
         #endif

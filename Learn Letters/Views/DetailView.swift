@@ -63,9 +63,7 @@ struct DetailView: View {
                 #endif
 
                 if let autoPlayStartedAt {
-                    AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
-                        .padding(24)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
                 }
             }
             #if os(tvOS)
@@ -121,5 +119,45 @@ struct AutoPlayProgressIndicator: View {
             .accessibilityValue("\(Int(remaining * duration)) seconds")
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Countdown shown in the top corner on Apple TV. The dark backing keeps it
+/// visible over any content in either appearance.
+struct AutoPlayCornerIndicator: View {
+    let startDate: Date
+    let duration: TimeInterval
+
+    var body: some View {
+        AutoPlayProgressIndicator(startDate: startDate, duration: duration)
+            .padding(8)
+            .background(.black.opacity(0.7), in: Circle())
+            .environment(\.colorScheme, .dark)
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .allowsHitTesting(false)
+    }
+}
+
+/// Countdown and play/pause button for the iPhone and iPad toolbars.
+struct AutoPlayToolbarControls: View {
+    let isPlaying: Bool
+    let startDate: Date?
+    let duration: TimeInterval
+    let toggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if isPlaying, let startDate {
+                AutoPlayProgressIndicator(startDate: startDate, duration: duration, size: 26)
+                    .padding(.leading, 8)
+            }
+            Button(action: toggle) {
+                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                    .frame(width: 44, height: 44)
+            }
+            .fixedSize()
+            .accessibilityLabel(isPlaying ? "Pause" : "Play")
+        }
     }
 }

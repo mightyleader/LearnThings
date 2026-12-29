@@ -67,9 +67,7 @@ struct NumberDetailView: View {
                 #endif
 
                 if let autoPlayStartedAt {
-                    AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
-                        .padding(24)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
                 }
             }
             #if os(tvOS)

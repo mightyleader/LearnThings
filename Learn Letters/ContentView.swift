@@ -723,22 +723,7 @@ private struct IPadLearningView: View {
                 .toolbar {
                     if isDetailCardSelected {
                         ToolbarItem(placement: .topBarTrailing) {
-                            HStack(spacing: 8) {
-                                if isAutoPlaying, let autoPlayStartedAt {
-                                    AutoPlayProgressIndicator(
-                                        startDate: autoPlayStartedAt,
-                                        duration: autoPlayDwellTime,
-                                        size: 28
-                                    )
-                                    .padding(.leading, 8)
-                                }
-                                Button(action: toggleAutoPlay) {
-                                    Image(systemName: isAutoPlaying ? "pause.fill" : "play.fill")
-                                        .frame(width: 44, height: 44)
-                                }
-                                .accessibilityLabel(isAutoPlaying ? "Pause" : "Play")
-                                .fixedSize()
-                            }
+                            AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayDwellTime, toggle: toggleAutoPlay)
                         }
                     }
                 }

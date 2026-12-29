@@ -123,17 +123,7 @@ private struct IPhoneCardPager: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 8) {
-                    if isAutoPlaying, let autoPlayStartedAt {
-                        AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval, size: 26)
-                    }
-                    Button(action: toggleAutoPlay) {
-                        Image(systemName: isAutoPlaying ? "pause.fill" : "play.fill")
-                            .frame(width: 44, height: 44)
-                    }
-                    .fixedSize()
-                    .accessibilityLabel(isAutoPlaying ? "Pause" : "Play")
-                }
+                AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayInterval, toggle: toggleAutoPlay)
             }
         }
         .onAppear {
