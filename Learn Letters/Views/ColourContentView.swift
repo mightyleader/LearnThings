@@ -12,9 +12,7 @@ struct ColourContentView: View {
     @State private var selectedIndex = 0
     @State private var showingGrid = true
     @FocusState private var focusedTarget: FocusTarget?
-    @State private var isAutoPlayActive = false
-    @State private var autoPlayTimer: Timer?
-    @State private var detailAutoPlayStartedAt: Date?
+    @State private var autoPlay = AutoPlayer()
 
     private let colours = ColourCard.samples
     private let columns = 4
@@ -40,7 +38,7 @@ struct ColourContentView: View {
                 ColourDetailView(
                     currentColour: currentColour,
                     focusedTarget: _focusedTarget,
-                    autoPlayStartedAt: detailAutoPlayStartedAt,
+                    autoPlayStartedAt: autoPlay.startDate,
                     autoPlayInterval: detailDwellTime,
                     onDetailMove: handleDetailMove,
                     onDetailPlayPause: handleDetailPlayPause,
@@ -53,22 +51,22 @@ struct ColourContentView: View {
             focusedTarget = .tile(currentColour.id)
             speaker.speak(colourFor: currentColour)
         }
-        .onDisappear(perform: stopAutoPlay)
+        .stopsAutoPlay(autoPlay)
         .onChange(of: selectedIndex) { _, newValue in
             speaker.speak(colourFor: colours[newValue])
         }
-        .onChange(of: showingGrid) { _, _ in stopAutoPlay() }
+        .onChange(of: showingGrid) { _, _ in autoPlay.stop() }
     }
 
     private func handleSelectTile(_ index: Int) {
-        stopAutoPlay()
+        autoPlay.stop()
         selectedIndex = index
         showingGrid = false
         focusedTarget = .hero
     }
 
     private func handleExitToGrid() {
-        stopAutoPlay()
+        autoPlay.stop()
         showingGrid = true
         DispatchQueue.main.async {
             focusedTarget = .tile(currentColour.id)
@@ -76,7 +74,7 @@ struct ColourContentView: View {
     }
 
     private func handleDetailMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         switch direction {
         case .left: selectedIndex = (selectedIndex - 1 + colours.count) % colours.count
         case .right: selectedIndex = (selectedIndex + 1) % colours.count
@@ -85,44 +83,24 @@ struct ColourContentView: View {
     }
 
     private func handleGridPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            isAutoPlayActive = true
-            scheduleNextColour(after: gridDwellTime)
+        autoPlay.toggle(every: gridDwellTime) {
+            showNextColour()
+            focusedTarget = .tile(currentColour.id)
         }
     }
 
     private func handleDetailPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            isAutoPlayActive = true
-            scheduleNextColour(after: detailDwellTime)
+        autoPlay.toggle(every: detailDwellTime) {
+            showNextColour()
         }
     }
 
-    private func scheduleNextColour(after delay: TimeInterval) {
-        if !showingGrid {
-            detailAutoPlayStartedAt = Date()
-        }
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { _ in
-            guard isAutoPlayActive else { return }
-            selectedIndex = (selectedIndex + 1) % colours.count
-            if showingGrid { focusedTarget = .tile(currentColour.id) }
-            scheduleNextColour(after: delay)
-        }
-    }
-
-    private func stopAutoPlay() {
-        isAutoPlayActive = false
-        autoPlayTimer?.invalidate()
-        autoPlayTimer = nil
-        detailAutoPlayStartedAt = nil
+    private func showNextColour() {
+        selectedIndex = (selectedIndex + 1) % colours.count
     }
 
     private func handleGridMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         let count = colours.count
         let currentRow = selectedIndex / columns
         let column = selectedIndex % columns

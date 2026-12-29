@@ -14,9 +14,7 @@ struct ShapeContentView: View {
     @State private var selectedIndex = 0
     @State private var showingGrid = true
     @FocusState private var focusedTarget: FocusTarget?
-    @State private var isAutoPlayActive = false
-    @State private var autoPlayTimer: Timer?
-    @State private var detailAutoPlayStartedAt: Date?
+    @State private var autoPlay = AutoPlayer()
 
     private let shapes = ShapeCard.samples
     private let columns = 4
@@ -44,7 +42,7 @@ struct ShapeContentView: View {
                 ShapeDetailView(
                     currentShape: currentShape,
                     focusedTarget: _focusedTarget,
-                    autoPlayStartedAt: detailAutoPlayStartedAt,
+                    autoPlayStartedAt: autoPlay.startDate,
                     autoPlayInterval: detailDwellTime,
                     onDetailMove: handleHeroMove,
                     onDetailPlayPause: handleDetailPlayPause,
@@ -57,9 +55,7 @@ struct ShapeContentView: View {
             focusedTarget = .tile(shapes[selectedIndex].id)
             speaker.speak(shapeFor: shapes[selectedIndex])
         }
-        .onDisappear {
-            stopAutoPlay()
-        }
+        .stopsAutoPlay(autoPlay)
         .onChange(of: selectedIndex) { _, newValue in
             if showingGrid {
                 speaker.speak(shapeFor: shapes[newValue])
@@ -68,12 +64,12 @@ struct ShapeContentView: View {
             }
         }
         .onChange(of: showingGrid) { _, _ in
-            stopAutoPlay()
+            autoPlay.stop()
         }
     }
 
     private func handleHeroMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         switch direction {
         case .left:
             previousShape()
@@ -85,7 +81,7 @@ struct ShapeContentView: View {
     }
 
     private func handleSelectTile(_ index: Int) {
-        stopAutoPlay()
+        autoPlay.stop()
         selectedIndex = index
         showingGrid = false
         focusedTarget = .hero
@@ -107,60 +103,20 @@ struct ShapeContentView: View {
     }
 
     private func handleGridPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            startAutoPlayGrid()
+        autoPlay.toggle(every: gridDwellTime) {
+            nextShape()
+            focusedTarget = .tile(shapes[selectedIndex].id)
         }
     }
 
     private func handleDetailPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            startAutoPlayDetail()
+        autoPlay.toggle(every: detailDwellTime) {
+            nextShape()
         }
-    }
-
-    private func startAutoPlayGrid() {
-        isAutoPlayActive = true
-        scheduleNextGridShape()
-    }
-
-    private func startAutoPlayDetail() {
-        isAutoPlayActive = true
-        scheduleNextDetailShape()
-    }
-
-    private func scheduleNextGridShape() {
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: gridDwellTime, repeats: false) { _ in
-            if isAutoPlayActive {
-                nextShape()
-                focusedTarget = .tile(shapes[selectedIndex].id)
-                scheduleNextGridShape()
-            }
-        }
-    }
-
-    private func scheduleNextDetailShape() {
-        detailAutoPlayStartedAt = Date()
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: detailDwellTime, repeats: false) { _ in
-            if isAutoPlayActive {
-                nextShape()
-                scheduleNextDetailShape()
-            }
-        }
-    }
-
-    private func stopAutoPlay() {
-        isAutoPlayActive = false
-        autoPlayTimer?.invalidate()
-        autoPlayTimer = nil
-        detailAutoPlayStartedAt = nil
     }
 
     private func handleGridMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         guard !shapes.isEmpty else { return }
 
         let count = shapes.count

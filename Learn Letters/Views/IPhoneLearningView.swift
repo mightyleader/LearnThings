@@ -82,9 +82,7 @@ private struct IPhoneCardPager: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedIndex = 0
-    @State private var isAutoPlaying = false
-    @State private var autoPlayTimer: Timer?
-    @State private var autoPlayStartedAt: Date?
+    @State private var autoPlay = AutoPlayer()
 
     private let autoPlayInterval: TimeInterval = 4
 
@@ -122,18 +120,16 @@ private struct IPhoneCardPager: View {
         #endif
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayInterval, toggle: toggleAutoPlay)
+                AutoPlayToolbarControls(isPlaying: autoPlay.isPlaying, startDate: autoPlay.startDate, duration: autoPlayInterval, toggle: toggleAutoPlay)
             }
         }
         .onAppear {
             speak(index: selectedIndex)
         }
-        .onDisappear(perform: stopAutoPlay)
+        .stopsAutoPlay(autoPlay)
         .onChange(of: selectedIndex) { _, newIndex in
             speak(index: newIndex)
-            if isAutoPlaying {
-                autoPlayStartedAt = Date()
-            }
+            autoPlay.restartCountdown()
         }
     }
 
@@ -181,14 +177,8 @@ private struct IPhoneCardPager: View {
     }
 
     private func toggleAutoPlay() {
-        if isAutoPlaying {
-            stopAutoPlay()
-        } else {
-            isAutoPlaying = true
-            autoPlayStartedAt = Date()
-            autoPlayTimer = Timer.scheduledTimer(withTimeInterval: autoPlayInterval, repeats: true) { _ in
-                advance()
-            }
+        autoPlay.toggle(every: autoPlayInterval) {
+            advance()
         }
     }
 
@@ -197,13 +187,6 @@ private struct IPhoneCardPager: View {
         withAnimation(reduceMotion ? nil : .default) {
             selectedIndex = (selectedIndex + 1) % cardCount
         }
-    }
-
-    private func stopAutoPlay() {
-        isAutoPlaying = false
-        autoPlayTimer?.invalidate()
-        autoPlayTimer = nil
-        autoPlayStartedAt = nil
     }
 }
 
