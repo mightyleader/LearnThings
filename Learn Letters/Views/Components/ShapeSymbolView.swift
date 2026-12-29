@@ -198,13 +198,21 @@ private struct DiamondShape: Shape {
 
 private struct RhombusShape: Shape {
     func path(in rect: CGRect) -> Path {
-        let inset = rect.width * 0.16
+        // Four equal sides, whatever the proportions of the frame.
+        let lean = 65 * CGFloat.pi / 180
+        let widthPerSide = 1 + cos(lean)
+        let heightPerSide = sin(lean)
+        let side = min(rect.width / widthPerSide, rect.height / heightPerSide)
+        let offset = side * cos(lean)
+        let minX = rect.midX - side * widthPerSide / 2
+        let minY = rect.midY - side * heightPerSide / 2
+        let maxY = minY + side * heightPerSide
 
         return Path { path in
-            path.move(to: CGPoint(x: rect.minX + inset, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
-            path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.maxY))
-            path.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+            path.move(to: CGPoint(x: minX + offset, y: minY))
+            path.addLine(to: CGPoint(x: minX + offset + side, y: minY))
+            path.addLine(to: CGPoint(x: minX + side, y: maxY))
+            path.addLine(to: CGPoint(x: minX, y: maxY))
             path.closeSubpath()
         }
     }

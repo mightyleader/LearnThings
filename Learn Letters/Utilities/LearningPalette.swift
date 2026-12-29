@@ -6,6 +6,9 @@
 //
 
 import SwiftUI
+import os
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LearningThings", category: "palette")
 
 enum LearningPalette {
     private static let fallbackLetterColorTokens: [String: String] = [
@@ -131,7 +134,7 @@ enum LearningPalette {
         guard let url = Bundle.main.url(forResource: filename, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8)
         else {
-            print("Warning: \(filename).txt missing or unreadable; using palette fallback colors")
+            logger.warning("\(filename, privacy: .public).txt missing or unreadable; using palette fallback colors")
             return [:]
         }
 
@@ -144,7 +147,7 @@ enum LearningPalette {
             if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
 
             guard let separator = trimmed.firstIndex(of: "=") else {
-                print("Warning: \(filename).txt:\(lineNumber) missing '=' -> \(rawLine)")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) missing '=' -> \(rawLine, privacy: .public)")
                 continue
             }
 
@@ -152,12 +155,12 @@ enum LearningPalette {
             let token = String(trimmed[trimmed.index(after: separator)...]).trimmingCharacters(in: .whitespacesAndNewlines)
 
             guard key.count == 1 else {
-                print("Warning: \(filename).txt:\(lineNumber) invalid key '\(key)'; expected A-Z")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) invalid key '\(key, privacy: .public)'; expected A-Z")
                 continue
             }
 
             guard let color = colorFromString(token) else {
-                print("Warning: \(filename).txt:\(lineNumber) invalid color '\(token)' for key '\(key)'")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) invalid color '\(token, privacy: .public)' for key '\(key, privacy: .public)'")
                 continue
             }
 
@@ -168,37 +171,50 @@ enum LearningPalette {
     }
 }
 
+struct AppBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        Color.appBackground(for: colorScheme)
+    }
+}
+
 extension Color {
-    static var appBackground: Color {
-        #if os(watchOS)
-        .black
-        #elseif os(tvOS)
-        Color(UIColor { $0.userInterfaceStyle == .dark ? .black : .white })
-        #else
-        Color(.systemBackground)
-        #endif
+    static func appBackground(for scheme: ColorScheme) -> Color {
+        scheme == .dark ? .black : .white
     }
 
-    /// Lightens card colours that lack contrast against a dark background (WCAG 4.5:1 against black).
-    func adaptedForDarkMode(_ scheme: ColorScheme) -> Color {
-        guard scheme == .dark else { return self }
+    static func gridFocusBackground(for scheme: ColorScheme) -> Color {
+        scheme == .dark
+            ? Color(red: 0.06, green: 0.12, blue: 0.20)
+            : Color(red: 0.87, green: 0.94, blue: 1.0)
+    }
+
+    /// Adjusts a content colour so it stands out from the background of the current appearance.
+    /// Dark mode lightens to 4.5:1 against black. Light mode darkens to `lightContrast` against
+    /// white, kept low by default so that yellow still looks yellow.
+    func adapted(for scheme: ColorScheme, lightContrast: Double = 2) -> Color {
         let c = resolve(in: EnvironmentValues())
         let r = Double(c.red), g = Double(c.green), b = Double(c.blue)
 
         func linear(_ v: Double) -> Double {
             v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
         }
+        // Blends towards white (dark mode) or black (light mode) by `t`.
+        let target: Double = scheme == .dark ? 1 : 0
+        func mix(_ v: Double, _ t: Double) -> Double { v + (target - v) * t }
         func luminance(_ t: Double) -> Double {
-            let mr = r + (1 - r) * t, mg = g + (1 - g) * t, mb = b + (1 - b) * t
-            return 0.2126 * linear(mr) + 0.7152 * linear(mg) + 0.0722 * linear(mb)
+            0.2126 * linear(mix(r, t)) + 0.7152 * linear(mix(g, t)) + 0.0722 * linear(mix(b, t))
+        }
+        func isReadable(_ t: Double) -> Bool {
+            scheme == .dark ? luminance(t) >= 0.175 : luminance(t) <= 1.05 / lightContrast - 0.05
         }
 
-        let minimumLuminance = 0.175
         var t = 0.0
-        while luminance(t) < minimumLuminance && t < 1 {
+        while !isReadable(t) && t < 1 {
             t += 0.05
         }
         guard t > 0 else { return self }
-        return Color(red: r + (1 - r) * t, green: g + (1 - g) * t, blue: b + (1 - b) * t)
+        return Color(red: mix(r, t), green: mix(g, t), blue: mix(b, t))
     }
 }

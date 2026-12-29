@@ -14,11 +14,6 @@ struct ModeSelectionView: View {
     @FocusState private var focusedButton: ModeButton?
     @State private var lastFocusedBottomMode: ModeButton = .shapes
 
-    private let cardCornerRadius: CGFloat = 22
-    private let buttonBase = Color(red: 0.97, green: 0.98, blue: 1.0)
-    private let buttonBorder = Color(red: 0.88, green: 0.90, blue: 0.94)
-    private let inkColor = Color(red: 0.18, green: 0.22, blue: 0.32)
-
     enum ModeButton {
         case letters
         case numbers
@@ -106,24 +101,19 @@ struct ModeSelectionView: View {
                             }
                         }
                         .font(.system(size: geo.size.height * 0.05, weight: .semibold, design: .default))
-                        .foregroundStyle(inkColor)
                         .frame(width: voiceWidth, height: voiceHeight)
-                        .background(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .fill(buttonBase)
-                        )
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .strokeBorder(buttonBorder, lineWidth: 1)
-                        }
                     }
                     .focused($focusedButton, equals: .voice)
+                    .accessibilityLabel(voicesEnabled ? "Voices" : "Voices, off")
                 }
 
                 Spacer(minLength: geo.size.height * 0.035)
             }
             .frame(width: geo.size.width, height: geo.size.height)
-            .background(Color.appBackground)
+            .background {
+                AppBackground().ignoresSafeArea()
+            }
+            .buttonStyle(.automatic)
             .onAppear {
                 if focusedButton == nil {
                     focusedButton = .letters
@@ -186,24 +176,15 @@ struct ModeSelectionView: View {
             VStack(spacing: height * 0.08) {
                 Image(systemName: mode.systemImage)
                     .font(.system(size: height * 0.42, weight: .semibold))
-                    .foregroundStyle(inkColor)
 
                 Text(subtitle)
                     .font(.system(size: subtitleSize, weight: .semibold, design: .default))
-                    .foregroundStyle(inkColor)
                     .textCase(.lowercase)
             }
             .frame(width: width, height: height)
-            .background(
-                RoundedRectangle(cornerRadius: cardCornerRadius + 10, style: .continuous)
-                    .fill(buttonBase)
-            )
-            .overlay {
-                RoundedRectangle(cornerRadius: cardCornerRadius + 10, style: .continuous)
-                    .strokeBorder(buttonBorder, lineWidth: 1)
-            }
         }
         .focused($focusedButton, equals: modeFocus(mode))
+        .accessibilityLabel(mode.title)
     }
 
     private func modeFocus(_ mode: AppMode) -> ModeButton {

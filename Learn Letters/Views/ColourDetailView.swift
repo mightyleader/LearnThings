@@ -5,6 +5,48 @@
 
 import SwiftUI
 
+struct FullScreenColourCard: View {
+    let card: ColourCard
+    var showsLabel = true
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                card.color.ignoresSafeArea()
+                Text(showsLabel ? card.label : "")
+                    .font(.system(size: min(geo.size.height * 0.21, geo.size.width * 0.18), weight: .bold, design: .default))
+                    .foregroundStyle(card.kind.labelColor)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, geo.size.width * 0.08)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+}
+
+struct IPhoneColourCard: View {
+    let card: ColourCard
+    var showsLabel = true
+    @ScaledMetric(relativeTo: .largeTitle) private var labelSize: CGFloat = 54
+
+    var body: some View {
+        Text(showsLabel ? card.label : "")
+            .font(.system(size: labelSize, weight: .bold, design: .default))
+            .foregroundStyle(card.kind.labelColor)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(card.color)
+            .clipShape(RoundedRectangle(cornerRadius: 28))
+            .overlay {
+                // Keeps the black and white cards visible against a matching background.
+                RoundedRectangle(cornerRadius: 28).strokeBorder(.gray.opacity(0.5), lineWidth: 2)
+            }
+            .padding(24)
+    }
+}
+
 struct ColourDetailView: View {
     let currentColour: ColourCard
     @FocusState var focusedTarget: FocusTarget?
@@ -18,19 +60,13 @@ struct ColourDetailView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                currentColour.color.ignoresSafeArea()
-                
-                Button(action: onSpeak) {
-                    Text(currentColour.label)
-                        .font(.system(size: min(geo.size.height * 0.21, geo.size.width * 0.18), weight: .bold, design: .default))
-                        .foregroundStyle(currentColour.kind.labelColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .padding(.horizontal, geo.size.width * 0.08)
+                Button(action: { onDetailMove(.right) }) {
+                    FullScreenColourCard(card: currentColour)
                         .frame(width: geo.size.width, height: geo.size.height)
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
+                .accessibilityLabel(currentColour.label)
                 .focusEffectDisabled()
                 .contentShape(Rectangle())
 
@@ -46,9 +82,7 @@ struct ColourDetailView: View {
                 #endif
 
                 if let autoPlayStartedAt {
-                    AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
-                        .padding(24)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
                 }
             }
             #if os(tvOS)

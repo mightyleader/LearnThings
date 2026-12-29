@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F20000000000000000000001 /* ShapeSymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC4635FFF3B8E3004BEBA5 /* ShapeSymbolView.swift */; };
+		F10000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		D4EC46320FF3B8E3004BEBA5 /* Learn_ThingsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC46336FF3B8E3004BEBA5 /* Learn_ThingsApp.swift */; };
 		D4EC46321FF3B8E3004BEBA5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC46337FF3B8E3004BEBA5 /* ContentView.swift */; };
 		D4EC46322FF3B8E3004BEBA5 /* FocusTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC46338FF3B8E3004BEBA5 /* FocusTarget.swift */; };
@@ -54,6 +56,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		F10000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		D4EC46242FF3B8E1004BEBA5 /* Learning Things.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Learning Things.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		D4EC46336FF3B8E3004BEBA5 /* Learn_ThingsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Learn_ThingsApp.swift; sourceTree = "<group>"; };
 		D4EC46337FF3B8E3004BEBA5 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
@@ -211,6 +214,7 @@
 				D4EC46346FF3B8E3004BEBA5 /* LetterColors.txt */,
 				D4EC46347FF3B8E3004BEBA5 /* LetterWords.txt */,
 				D4EC46348FF3B8E3004BEBA5 /* Assets.xcassets */,
+				F10000000000000000000002 /* PrivacyInfo.xcprivacy */,
 			);
 			sourceTree = "<group>";
 		};
@@ -310,6 +314,7 @@
 				D4EC46330FF3B8E3004BEBA5 /* LetterColors.txt in Resources */,
 				D4EC46331FF3B8E3004BEBA5 /* LetterWords.txt in Resources */,
 				D4EC46332FF3B8E3004BEBA5 /* Assets.xcassets in Resources */,
+				F10000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 				D4EC46333FF3B8E3004BEBA5 /* (null) in Resources */,
 				D4EC46334FF3B8E3004BEBA5 /* (null) in Resources */,
 				D4EC46335FF3B8E3004BEBA5 /* (null) in Resources */,
@@ -375,6 +380,7 @@
 				E10000000000000000000005 /* ShapeCard.swift in Sources */,
 				E10000000000000000000006 /* ColourCard.swift in Sources */,
 				E10000000000000000000007 /* LearningPalette.swift in Sources */,
+				F20000000000000000000001 /* ShapeSymbolView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -435,7 +441,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -445,7 +451,7 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
-				TVOS_DEPLOYMENT_TARGET = 26.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
 			};
 			name = Debug;
 		};
@@ -497,7 +503,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -505,7 +511,7 @@
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator appletvos appletvsimulator";
 				SWIFT_COMPILATION_MODE = wholemodule;
-				TVOS_DEPLOYMENT_TARGET = 26.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
@@ -530,7 +536,6 @@
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations~ipad" = "UIInterfaceOrientationPortrait,UIInterfaceOrientationPortraitUpsideDown,UIInterfaceOrientationLandscapeLeft,UIInterfaceOrientationLandscapeRight";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations~iphone" = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -547,7 +552,6 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3";
-				TVOS_DEPLOYMENT_TARGET = 27.0;
 			};
 			name = Debug;
 		};
@@ -571,7 +575,6 @@
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations~ipad" = "UIInterfaceOrientationPortrait,UIInterfaceOrientationPortraitUpsideDown,UIInterfaceOrientationLandscapeLeft,UIInterfaceOrientationLandscapeRight";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations~iphone" = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
-				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -588,7 +591,6 @@
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2,3";
-				TVOS_DEPLOYMENT_TARGET = 27.0;
 			};
 			name = Release;
 		};

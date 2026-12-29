@@ -20,6 +20,7 @@ struct IPhoneLearningView: View {
                                     .foregroundStyle(.white)
                                     .frame(width: 60, height: 60)
                                     .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 14))
+                                    .accessibilityHidden(true)
                                 Text(mode.title)
                                     .font(.title2.weight(.semibold))
                             }
@@ -79,6 +80,7 @@ private struct IPhoneCardPager: View {
     @ObservedObject var speaker: LetterSpeaker
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selectedIndex = 0
     @State private var isAutoPlaying = false
     @State private var autoPlayTimer: Timer?
@@ -99,33 +101,28 @@ private struct IPhoneCardPager: View {
     var body: some View {
         TabView(selection: $selectedIndex) {
             ForEach(0..<cardCount, id: \.self) { index in
-                card(at: index)
+                pageContent(at: index)
                     .tag(index)
                     .contentShape(Rectangle())
                     .onTapGesture {
                         advance()
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spokenName(at: index))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Shows the next one")
+                    .accessibilityAction { advance() }
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
-        .background(Color.appBackground)
+        .background(AppBackground())
         .navigationTitle(mode.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                HStack(spacing: 8) {
-                    if isAutoPlaying, let autoPlayStartedAt {
-                        AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval, size: 26)
-                    }
-                    Button(action: toggleAutoPlay) {
-                        Image(systemName: isAutoPlaying ? "pause.fill" : "play.fill")
-                            .frame(width: 44, height: 44)
-                    }
-                    .fixedSize()
-                    .accessibilityLabel(isAutoPlaying ? "Pause" : "Play")
-                }
+                AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayInterval, toggle: toggleAutoPlay)
             }
         }
         .onAppear {
@@ -141,82 +138,29 @@ private struct IPhoneCardPager: View {
     }
 
     @ViewBuilder
-    private func card(at index: Int) -> some View {
-        switch mode {
-        case .letters:
-            let card = LetterCard.samples[index]
-            GeometryReader { geo in
-                VStack(spacing: 12) {
-                    Text(card.uppercaseLetter)
-                        .font(.system(size: geo.size.height * 0.55, weight: .bold, design: .rounded))
-                        .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
-                        .minimumScaleFactor(0.2)
-                        .lineLimit(1)
-                        .frame(height: geo.size.height * 0.6)
-                    Text(card.word)
-                        .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .padding(.horizontal, 16)
-        case .numbers:
-            let card = NumberCard.samples[index]
-            GeometryReader { geo in
-                VStack(spacing: 12) {
-                    Text(card.displayNumber)
-                        .font(.system(size: geo.size.height * 0.45, weight: .bold, design: .rounded))
-                        .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
-                        .minimumScaleFactor(0.2)
-                        .lineLimit(1)
-                        .frame(height: geo.size.height * 0.5)
-                    Text(card.word)
-                        .font(.system(size: 44, weight: .semibold))
-                        .foregroundStyle(.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    IPhoneNumberDots(number: card.number, color: card.color.adaptedForDarkMode(colorScheme))
-                        .frame(height: 90, alignment: .top)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .padding(.horizontal, 16)
-        case .shapes:
-            let card = ShapeCard.samples[index]
-            VStack(spacing: 24) {
-                ShapeSymbolView(kind: card.kind, color: card.color.adaptedForDarkMode(colorScheme))
-                    .aspectRatio(shapeAspectRatio(for: card.kind), contentMode: .fit)
-                    .frame(maxWidth: 250, maxHeight: 250)
-                Text(card.label)
-                    .font(.largeTitle.weight(.semibold))
-                    .foregroundStyle(.primary)
-            }
-        case .colours:
-            let card = ColourCard.samples[index]
-            VStack {
-                Text(card.label)
-                    .font(.system(size: 54, weight: .bold, design: .default))
-                    .foregroundStyle(card.kind.labelColor)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(card.color)
-            .clipShape(RoundedRectangle(cornerRadius: 28))
-            .padding(24)
-        case .random:
-            EmptyView()
+    private func pageContent(at index: Int) -> some View {
+        if let subject = subject(at: index) {
+            IPhoneCard(subject: subject, color: subject.color.adapted(for: colorScheme))
         }
     }
 
-    private func shapeAspectRatio(for kind: ShapeKind) -> CGFloat {
-        switch kind {
-        case .oval: 0.72 / 0.42
-        case .rectangle: 0.70 / 0.42
-        case .rhombus: 0.60 / 0.42
-        case .arrow: 0.72 / 0.44
-        case .triangle: 0.54 / 0.60
-        default: 1
+    private func subject(at index: Int) -> CardSubject? {
+        switch mode {
+        case .letters: .letter(LetterCard.samples[index])
+        case .numbers: .number(NumberCard.samples[index])
+        case .shapes: .shape(ShapeCard.samples[index])
+        case .colours: .colour(ColourCard.samples[index])
+        case .random: nil
+        }
+    }
+
+    private func spokenName(at index: Int) -> String {
+        switch mode {
+        case .letters: "\(LetterCard.samples[index].letter) is for \(LetterCard.samples[index].word)"
+        case .numbers: NumberCard.samples[index].word
+        case .shapes: ShapeCard.samples[index].label
+        case .colours: ColourCard.samples[index].label
+        case .random: ""
         }
     }
 
@@ -250,7 +194,7 @@ private struct IPhoneCardPager: View {
 
     private func advance() {
         guard cardCount > 0 else { return }
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .default) {
             selectedIndex = (selectedIndex + 1) % cardCount
         }
     }
@@ -260,6 +204,82 @@ private struct IPhoneCardPager: View {
         autoPlayTimer?.invalidate()
         autoPlayTimer = nil
         autoPlayStartedAt = nil
+    }
+}
+
+/// iPhone layout, shared by the card pager and Random.
+struct IPhoneCard: View {
+    let subject: CardSubject
+    let color: Color
+    var showsCaption = true
+    @ScaledMetric(relativeTo: .largeTitle) private var wordSize: CGFloat = 44
+
+    var body: some View {
+        switch subject {
+        case .letter(let card):
+            GeometryReader { geo in
+                VStack(spacing: 12) {
+                    Text(card.uppercaseLetter)
+                        .font(.system(size: geo.size.height * 0.55, weight: .bold, design: .rounded))
+                        .foregroundStyle(color)
+                        .minimumScaleFactor(0.2)
+                        .lineLimit(1)
+                        .frame(height: geo.size.height * 0.6)
+                    Text(card.word)
+                        .font(.system(size: wordSize, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .opacity(showsCaption ? 1 : 0)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(.horizontal, 16)
+        case .number(let card):
+            GeometryReader { geo in
+                VStack(spacing: 12) {
+                    Text(card.displayNumber)
+                        .font(.system(size: geo.size.height * 0.45, weight: .bold, design: .rounded))
+                        .foregroundStyle(color)
+                        .minimumScaleFactor(0.2)
+                        .lineLimit(1)
+                        .frame(height: geo.size.height * 0.5)
+                    Text(card.word)
+                        .font(.system(size: wordSize, weight: .semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .opacity(showsCaption ? 1 : 0)
+                    IPhoneNumberDots(number: card.number, color: color)
+                        .frame(height: 90, alignment: .top)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .padding(.horizontal, 16)
+        case .shape(let card):
+            VStack(spacing: 24) {
+                ShapeSymbolView(kind: card.kind, color: color)
+                    .aspectRatio(shapeAspectRatio(for: card.kind), contentMode: .fit)
+                    .frame(maxWidth: 250, maxHeight: 250)
+                Text(card.label)
+                    .font(.largeTitle.weight(.semibold))
+                    .foregroundStyle(.primary)
+                    .opacity(showsCaption ? 1 : 0)
+            }
+        case .colour(let card):
+            IPhoneColourCard(card: card, showsLabel: showsCaption)
+        }
+    }
+
+    private func shapeAspectRatio(for kind: ShapeKind) -> CGFloat {
+        switch kind {
+        case .oval: 0.72 / 0.42
+        case .rectangle: 0.70 / 0.42
+        case .rhombus: 0.60 / 0.42
+        case .arrow: 0.72 / 0.44
+        case .triangle: 0.54 / 0.60
+        default: 1
+        }
     }
 }
 

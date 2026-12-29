@@ -7,6 +7,69 @@
 
 import SwiftUI
 
+/// The number, word and dots, shared by the Apple TV detail page and Random.
+struct TVNumberContent: View {
+    let card: NumberCard
+    let color: Color
+    let size: CGSize
+    var showsCaption = true
+
+    var body: some View {
+        let contentHeight = size.height * 0.88
+        let contentWidth = size.width * 0.90
+        let numberHeight = contentHeight * 0.54
+        let wordHeight = contentHeight * 0.18
+        let dotsSize = CGSize(width: contentWidth, height: contentHeight * 0.20)
+
+        VStack(alignment: .center, spacing: contentHeight * 0.04) {
+            Text(card.displayNumber)
+                .font(.system(size: numberHeight * 0.8, weight: .bold, design: .rounded))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .minimumScaleFactor(0.2)
+                .frame(width: contentWidth, height: numberHeight)
+
+            Text(card.word)
+                .font(.system(size: wordHeight * 0.7, weight: .bold, design: .default))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: contentWidth, height: wordHeight)
+                .opacity(showsCaption ? 1 : 0)
+
+            dotsForNumber(card.number, in: dotsSize)
+                .frame(width: dotsSize.width, height: dotsSize.height)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    @ViewBuilder
+    private func dotsForNumber(_ number: Int, in size: CGSize) -> some View {
+        if number > 0 {
+            let dotsPerRow = min(number, 5)
+            let rows = (number + dotsPerRow - 1) / dotsPerRow
+            let spacing = min(16, size.height * 0.12)
+            let dotSize = max(0, min(50,
+                (size.height - CGFloat(rows - 1) * spacing) / CGFloat(rows),
+                (size.width - CGFloat(dotsPerRow - 1) * spacing) / CGFloat(dotsPerRow)))
+
+            VStack(spacing: spacing) {
+                ForEach(0..<rows, id: \.self) { row in
+                    HStack(spacing: spacing) {
+                        ForEach(0..<dotsPerRow, id: \.self) { col in
+                            if row * dotsPerRow + col < number {
+                                Circle()
+                                    .fill(color)
+                                    .frame(width: dotSize, height: dotSize)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 struct NumberDetailView: View {
     let currentNumber: NumberCard
     @FocusState var focusedTarget: FocusTarget?
@@ -16,41 +79,19 @@ struct NumberDetailView: View {
     var onDetailPlayPause: () -> Void
     var onExit: () -> Void
     var onSpeak: () -> Void
-    private let numberHeightRatio: CGFloat = 0.50
     @Environment(\.colorScheme) private var colorScheme
-    private let wordHeightRatio: CGFloat = 0.15
-    private let vStackSpacingRatio: CGFloat = 0.05
-    private let dotsAreaHeight: CGFloat = 92
 
     var body: some View {
         GeometryReader { geo in
-            let numberSize = geo.size.height * numberHeightRatio
-            let wordSize   = geo.size.height * wordHeightRatio
-            let topInset   = geo.size.height * 0.08
-
             ZStack {
-                Color.appBackground.ignoresSafeArea()
+                AppBackground().ignoresSafeArea()
                 
-                Button(action: onSpeak) {
-                    VStack(alignment: .center, spacing: geo.size.height * vStackSpacingRatio) {
-                        Text(currentNumber.displayNumber)
-                            .font(.system(size: numberSize, weight: .bold, design: .rounded))
-                            .foregroundStyle(currentNumber.color.adaptedForDarkMode(colorScheme))
-                            .padding()
-
-                        Text(currentNumber.word)
-                            .font(.system(size: wordSize, weight: .bold, design: .default))
-                            .foregroundStyle(.primary)
-                        
-                        dotsForNumber(currentNumber.number)
-                            .frame(height: dotsAreaHeight, alignment: .top)
-                        Spacer()
-                    }
-                    .padding(.top, topInset)
-                    .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+                Button(action: { onDetailMove(.right) }) {
+                    TVNumberContent(card: currentNumber, color: currentNumber.color.adapted(for: colorScheme), size: geo.size)
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
+                .accessibilityLabel(currentNumber.word)
                 .contentShape(Rectangle())
 
                 #if os(iOS)
@@ -65,9 +106,7 @@ struct NumberDetailView: View {
                 #endif
 
                 if let autoPlayStartedAt {
-                    AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
-                        .padding(24)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
                 }
             }
             #if os(tvOS)
@@ -96,41 +135,4 @@ struct NumberDetailView: View {
             onSpeak()
         }
     }
-    
-    private func dotsForNumber(_ number: Int) -> some View {
-        // Handle zero case - return empty view
-        if number == 0 {
-            return AnyView(EmptyView())
-        }
-        
-        let dotsPerRow: Int
-        if number <= 5 {
-            dotsPerRow = number
-        } else {
-            dotsPerRow = 5
-        }
-        
-        let rows = (number + dotsPerRow - 1) / dotsPerRow
-        let dotSize: CGFloat = 50
-        
-        return AnyView(
-            VStack(spacing: 16) {
-                ForEach(0..<rows, id: \.self) { row in
-                    HStack(spacing: 16) {
-                        Spacer()
-                        ForEach(0..<dotsPerRow, id: \.self) { col in
-                            if row * dotsPerRow + col < number {
-                                Circle()
-                                    .fill(Color(white: 0.5))
-                                    .frame(width: dotSize, height: dotSize)
-                            }
-                        }
-                        Spacer()
-                    }
-                }
-            }
-            .padding(.horizontal, 20)
-        )
-    }
-
 }

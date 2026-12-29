@@ -29,7 +29,7 @@ struct ShapeContentView: View {
 
     var body: some View {
         ZStack {
-            Color.appBackground.ignoresSafeArea()
+            AppBackground().ignoresSafeArea()
 
             if showingGrid {
                 ShapeGridView(

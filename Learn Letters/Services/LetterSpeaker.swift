@@ -7,6 +7,9 @@
 
 import AVFoundation
 import Combine
+import os
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LearningThings", category: "speech")
 
 struct SpeechVoiceOption: Identifiable, Hashable {
     let identifier: String
@@ -86,7 +89,7 @@ final class LetterSpeaker: ObservableObject {
             .sorted(by: Self.voiceSort)
             .map(Self.makeVoiceOption)
 
-        logAvailableVoices()
+        configureAudioSession()
 
         selectVoice(identifier: preferredVoiceIdentifier)
     }
@@ -106,7 +109,7 @@ final class LetterSpeaker: ObservableObject {
         preferredVoice = chosenVoice
         selectedVoiceIdentifier = chosenVoice?.identifier
         if let chosenVoice {
-            print("Selected voice: \(chosenVoice.name) (\(chosenVoice.language))")
+            logger.debug("Selected voice: \(chosenVoice.name, privacy: .public) (\(chosenVoice.language, privacy: .public))")
         }
     }
 
@@ -166,7 +169,6 @@ final class LetterSpeaker: ObservableObject {
         utterance2.voice = preferredVoice
         utterance2.rate = Float(wordRate)
         utterance2.pitchMultiplier = Float(pitch)
-        print("Speaking: \(letter.letter) is for \(letter.word)")
 
         synthesizer.speak(utterance)
         synthesizer.speak(utterance2)
@@ -195,7 +197,6 @@ final class LetterSpeaker: ObservableObject {
         utterance.rate = Float(letterRate)
         utterance.pitchMultiplier = Float(pitch)
         utterance.postUtteranceDelay = postDelay
-        print("Speaking: \(number.displayNumber)")
 
         synthesizer.speak(utterance)
     }
@@ -239,11 +240,18 @@ final class LetterSpeaker: ObservableObject {
         synthesizer.speak(utterance)
     }
 
-    private func logAvailableVoices() {
-        let details = voiceOptions
-            .map { "\($0.name) [\($0.subtitle)]" }
-            .joined(separator: ", ")
-        print("Available voices: \(details)")
+    /// Playback category so speech is audible even with the ringer set to silent.
+    private func configureAudioSession() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, options: .mixWithOthers)
+        } catch {
+            logger.error("Audio session setup failed: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+
+    func stopSpeaking() {
+        synthesizer.stopSpeaking(at: .immediate)
+        previewVoiceIdentifier = nil
     }
 
     private static func makeVoiceOption(from voice: AVSpeechSynthesisVoice) -> SpeechVoiceOption {

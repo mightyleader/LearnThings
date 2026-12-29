@@ -9,6 +9,7 @@ import SwiftUI
 
 struct GridView: View {
     let alphabet: [LetterCard]
+    @Environment(\.colorScheme) private var colorScheme
     @FocusState var focusedTarget: FocusTarget?
     var onBackToModeSelection: () -> Void
     var onGridMove: (NavigationDirection) -> Void
@@ -41,8 +42,8 @@ struct GridView: View {
                             uppercase: item.uppercaseLetter,
                             lowercase: item.lowercaseLetter,
                             separator: "",
-                            uppercaseColor: item.color,
-                            lowercaseColor: item.color.opacity(0.35),
+                            uppercaseColor: item.color.adapted(for: colorScheme),
+                            lowercaseColor: item.color.adapted(for: colorScheme).opacity(colorScheme == .dark ? 0.85 : 0.55),
                             font: .system(size: fontSize, weight: .bold, design: .rounded),
                             minimumScaleFactor: 0.8,
                             horizontalInset: max(2, fontSize * 0.08)
@@ -50,11 +51,12 @@ struct GridView: View {
                         .frame(width: cellWidth, height: cellHeight)
                         .background(
                             RoundedRectangle(cornerRadius: AppLayout.gridTileCornerRadius, style: .continuous)
-                                .fill(isFocused ? Color(red: 0.87, green: 0.94, blue: 1.0) : Color.clear)
+                                .fill(isFocused ? Color.gridFocusBackground(for: colorScheme) : Color.clear)
                         )
                     }
                     .buttonStyle(.borderless)
                     .focused($focusedTarget, equals: .tile(item.letter))
+                    .accessibilityLabel("\(item.letter), \(item.word)")
                     .focusEffectDisabled()
                 }
             }

@@ -6,6 +6,9 @@
 //
 
 import SwiftUI
+import os
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LearningThings", category: "letters")
 
 struct LetterCard: Identifiable {
     let letter: String
@@ -42,7 +45,7 @@ extension LetterCard {
             if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
 
             guard let eq = trimmed.firstIndex(of: "=") else {
-                print("Warning: \(filename).txt:\(lineNumber) missing '=' -> \(rawLine)")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) missing '=' -> \(rawLine, privacy: .public)")
                 continue
             }
 
@@ -52,12 +55,12 @@ extension LetterCard {
             guard rawKey.count == 1,
                   let first = rawKey.unicodeScalars.first,
                   ("A"..."Z").contains(String(first)) else {
-                print("Warning: \(filename).txt:\(lineNumber) invalid key '\(rawKey)'; expected A-Z")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) invalid key '\(rawKey, privacy: .public)'; expected A-Z")
                 continue
             }
 
             guard !value.isEmpty else {
-                print("Warning: \(filename).txt:\(lineNumber) empty value for key '\(rawKey)'")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) empty value for key '\(rawKey, privacy: .public)'")
                 continue
             }
 
@@ -71,7 +74,7 @@ extension LetterCard {
         guard let url = Bundle.main.url(forResource: filename, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8)
         else {
-            print("Warning: \(filename).txt missing or unreadable; using fallback words")
+            logger.warning("\(filename, privacy: .public).txt missing or unreadable; using fallback words")
             return [:]
         }
 
@@ -80,7 +83,7 @@ extension LetterCard {
 
         for entry in entries {
             if result[entry.key] != nil {
-                print("Warning: \(filename).txt:\(entry.line) duplicate key '\(entry.key)'; last value wins")
+                logger.warning("\(filename, privacy: .public).txt:\(entry.line, privacy: .public) duplicate key '\(entry.key, privacy: .public)'; last value wins")
             }
             result[entry.key] = entry.value
         }

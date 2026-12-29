@@ -7,6 +7,40 @@
 
 import SwiftUI
 
+/// The letter and its word, shared by the Apple TV detail page and Random.
+struct TVLetterContent: View {
+    let card: LetterCard
+    let color: Color
+    let size: CGSize
+    var showsCaption = true
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let letterSize = size.height * AppLayout.detailLetterHeightRatio
+        let wordSize = size.height * AppLayout.detailWordHeightRatio
+
+        VStack(spacing: size.height * AppLayout.detailVStackSpacingRatio) {
+            LetterPairLabel(
+                uppercase: card.uppercaseLetter,
+                lowercase: card.lowercaseLetter,
+                separator: " ",
+                uppercaseColor: color,
+                lowercaseColor: color.opacity(colorScheme == .dark ? 0.85 : 0.55),
+                font: .system(size: letterSize, weight: .bold, design: .rounded),
+                minimumScaleFactor: 0.4,
+                horizontalInset: max(4, letterSize * 0.08)
+            )
+            .padding()
+
+            Text(card.word)
+                .font(.system(size: wordSize, weight: .bold, design: .default))
+                .foregroundStyle(.primary)
+                .opacity(showsCaption ? 1 : 0)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+}
+
 struct DetailView: View {
     let currentLetter: LetterCard
     @Environment(\.colorScheme) private var colorScheme
@@ -20,34 +54,15 @@ struct DetailView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let letterSize = geo.size.height * AppLayout.detailLetterHeightRatio
-            let wordSize   = geo.size.height * AppLayout.detailWordHeightRatio
-
             ZStack {
-                Color.appBackground.ignoresSafeArea()
+                AppBackground().ignoresSafeArea()
                 
-                Button(action: onSpeak) {
-                    VStack(spacing: geo.size.height * AppLayout.detailVStackSpacingRatio) {
-                        LetterPairLabel(
-                            uppercase: currentLetter.uppercaseLetter,
-                            lowercase: currentLetter.lowercaseLetter,
-                            separator: " ",
-                            uppercaseColor: currentLetter.color.adaptedForDarkMode(colorScheme),
-                            lowercaseColor: currentLetter.color.adaptedForDarkMode(colorScheme).opacity(0.35),
-                            font: .system(size: letterSize, weight: .bold, design: .rounded),
-                            minimumScaleFactor: 0.4,
-                            horizontalInset: max(4, letterSize * 0.08)
-                        )
-                        .padding()
-
-                        Text(currentLetter.word)
-                            .font(.system(size: wordSize, weight: .bold, design: .default))
-                            .foregroundStyle(.primary)
-                    }
-                    .frame(width: geo.size.width, height: geo.size.height)
+                Button(action: { onDetailMove(.right) }) {
+                    TVLetterContent(card: currentLetter, color: currentLetter.color.adapted(for: colorScheme), size: geo.size)
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
+                .accessibilityLabel("\(currentLetter.letter) is for \(currentLetter.word)")
                 .contentShape(Rectangle())
 
                 #if os(iOS)
@@ -62,9 +77,7 @@ struct DetailView: View {
                 #endif
 
                 if let autoPlayStartedAt {
-                    AutoPlayProgressIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
-                        .padding(24)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
                 }
             }
             #if os(tvOS)
@@ -120,5 +133,45 @@ struct AutoPlayProgressIndicator: View {
             .accessibilityValue("\(Int(remaining * duration)) seconds")
         }
         .allowsHitTesting(false)
+    }
+}
+
+/// Countdown shown in the top corner on Apple TV. The dark backing keeps it
+/// visible over any content in either appearance.
+struct AutoPlayCornerIndicator: View {
+    let startDate: Date
+    let duration: TimeInterval
+
+    var body: some View {
+        AutoPlayProgressIndicator(startDate: startDate, duration: duration)
+            .padding(8)
+            .background(.black.opacity(0.7), in: Circle())
+            .environment(\.colorScheme, .dark)
+            .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            .allowsHitTesting(false)
+    }
+}
+
+/// Countdown and play/pause button for the iPhone and iPad toolbars.
+struct AutoPlayToolbarControls: View {
+    let isPlaying: Bool
+    let startDate: Date?
+    let duration: TimeInterval
+    let toggle: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if isPlaying, let startDate {
+                AutoPlayProgressIndicator(startDate: startDate, duration: duration, size: 26)
+                    .padding(.leading, 8)
+            }
+            Button(action: toggle) {
+                Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                    .frame(width: 44, height: 44)
+            }
+            .fixedSize()
+            .accessibilityLabel(isPlaying ? "Pause" : "Play")
+        }
     }
 }

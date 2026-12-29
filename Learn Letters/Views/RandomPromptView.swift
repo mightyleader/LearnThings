@@ -6,6 +6,9 @@
 //
 
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 private enum RandomPromptSymbol: Equatable {
     case letter(String)
@@ -27,6 +30,24 @@ private enum RandomPromptSymbol: Equatable {
     }
 }
 
+/// Something that can be drawn as a card.
+enum CardSubject {
+    case letter(LetterCard)
+    case number(NumberCard)
+    case shape(ShapeCard)
+    case colour(ColourCard)
+
+    /// The colour the card has on its own content page.
+    var color: Color {
+        switch self {
+        case .letter(let card): card.color
+        case .number(let card): card.color
+        case .shape(let card): card.color
+        case .colour(let card): card.color
+        }
+    }
+}
+
 private struct RandomPrompt: Equatable {
     let colourKind: ColourKind
     let symbol: RandomPromptSymbol
@@ -34,6 +55,21 @@ private struct RandomPrompt: Equatable {
     var colourLabel: String { colourKind.name }
     var displayColor: Color { LearningPalette.color(forColour: colourKind) }
     var isColourOnly: Bool { symbol == .colour }
+
+    /// The content page card for this prompt, drawn in the prompt's colour.
+    var subject: CardSubject {
+        let colourCard = CardSubject.colour(ColourCard(kind: colourKind, color: displayColor))
+        switch symbol {
+        case .letter(let letter):
+            return LetterCard.samples.first { $0.uppercaseLetter == letter.uppercased() }.map { .letter($0) } ?? colourCard
+        case .number(let number):
+            return NumberCard.samples.first { $0.number == number }.map { .number($0) } ?? colourCard
+        case .shape(let kind):
+            return ShapeCard.samples.first { $0.kind == kind }.map { .shape($0) } ?? colourCard
+        case .colour:
+            return colourCard
+        }
+    }
 
     var answerText: String {
         switch symbol {
@@ -81,120 +117,155 @@ struct RandomPromptView: View {
     var onBackToModeSelection: () -> Void
 
     @State private var prompt = RandomPrompt.random()
+    /// Prompts already shown, so swiping back returns to them.
+    @State private var earlierPrompts: [RandomPrompt] = []
+    /// Prompts stepped back from, replayed before new ones are made.
+    @State private var laterPrompts: [RandomPrompt] = []
+    @State private var isAutoPlaying = false
+    @State private var autoPlayTimer: Timer?
+    @State private var autoPlayStartedAt: Date?
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isPromptFocused: Bool
+    private let autoPlayInterval: TimeInterval = 4
 
     var body: some View {
         GeometryReader { geo in
-            let canvasWidth = geo.size.width * 0.84
-            let answerSize = min(geo.size.height * 0.085, geo.size.width * 0.058)
-            let verticalInset = geo.size.height * 0.03
-            let contentSpacing = geo.size.height * 0.04
-            let answerHeight = geo.size.height * 0.12
-            let canvasHeight = max(0, geo.size.height - (verticalInset * 2) - (contentSpacing * 3) - answerHeight)
-
             ZStack {
-                (prompt.isColourOnly ? prompt.displayColor : Color.appBackground).ignoresSafeArea()
+                AppBackground().ignoresSafeArea()
                 
+                #if os(tvOS)
                 Button(action: handlePrimaryAction) {
-                    VStack(spacing: contentSpacing) {
-                        Spacer(minLength: verticalInset)
-
-                        promptSymbol(in: CGSize(width: canvasWidth, height: canvasHeight))
-                        .frame(width: canvasWidth, height: canvasHeight)
-
-                        Text(prompt.answerText)
-                            .font(.system(size: answerSize, weight: .bold, design: .default))
-                            .foregroundStyle(prompt.isColourOnly ? prompt.colourKind.labelColor : .primary)
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.5)
-                            .lineLimit(2)
-                            .padding(.horizontal, geo.size.width * 0.08)
-                            .frame(height: answerHeight)
-
-                        Spacer(minLength: verticalInset)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .contentShape(Rectangle())
+                    promptContent(in: geo.size)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
                 .frame(width: geo.size.width, height: geo.size.height)
                 .focusEffectDisabled()
                 .focused($isPromptFocused)
-                .contentShape(Rectangle())
+                .accessibilityLabel(prompt.answerText)
+                .accessibilityHint("Shows another one")
+                .onMoveCommand { direction in
+                    switch direction {
+                    case .left: showPreviousPrompt()
+                    case .right: handlePrimaryAction()
+                    default: break
+                    }
+                }
+                #else
+                promptContent(in: geo.size)
+                    .detailNavigationGestures(label: prompt.answerText, onBack: showPreviousPrompt, onForward: handlePrimaryAction)
+                #endif
+
+                #if os(tvOS)
+                if let autoPlayStartedAt {
+                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
+                }
+                #endif
             }
             .onAppear {
                 isPromptFocused = true
             }
             #if os(tvOS)
-            .onPlayPauseCommand(perform: handlePrimaryAction)
+            .onPlayPauseCommand(perform: toggleAutoPlay)
             .onExitCommand(perform: onBackToModeSelection)
             #endif
         }
         .environment(\.isFocusEffectEnabled, false)
+        .focusEffectDisabled(true)
+        #if os(iOS)
+        .navigationTitle("Random")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayInterval, toggle: toggleAutoPlay)
+            }
+        }
+        #endif
+        .onDisappear(perform: stopAutoPlay)
     }
 
+    /// The same card the content pages show on this device, without its words.
     @ViewBuilder
-    private func promptSymbol(in size: CGSize) -> some View {
-        switch prompt.symbol {
-        case .letter(let letter):
-            Text(letter.uppercased())
-                .font(.system(size: min(size.width, size.height) * 0.92, weight: .bold, design: .rounded))
-                .foregroundStyle(symbolColor)
-                .minimumScaleFactor(0.4)
-                .lineLimit(1)
-            .frame(width: size.width, height: size.height)
-        case .number(let number):
-            Text(String(number))
-                .font(.system(size: min(size.width, size.height) * 0.94, weight: .bold, design: .rounded))
-                .foregroundStyle(symbolColor)
-                .minimumScaleFactor(0.4)
-                .lineLimit(1)
-                .frame(width: size.width, height: size.height)
-        case .shape(let kind):
-            ShapeSymbolView(kind: kind, color: symbolColor)
-                .frame(width: shapeFrame(for: kind, in: size).width, height: shapeFrame(for: kind, in: size).height)
-        case .colour:
-            Color.clear
-                .frame(width: size.width, height: size.height)
+    private func promptContent(in size: CGSize) -> some View {
+        let subject = prompt.subject
+        let color = prompt.displayColor.adapted(for: colorScheme)
+        #if os(tvOS)
+        Group {
+            switch subject {
+            case .letter(let card):
+                TVLetterContent(card: card, color: color, size: size, showsCaption: false)
+            case .number(let card):
+                TVNumberContent(card: card, color: color, size: size, showsCaption: false)
+            case .shape(let card):
+                TVShapeContent(card: card, color: color, size: size, showsCaption: false)
+            case .colour(let card):
+                FullScreenColourCard(card: card, showsLabel: false)
+            }
         }
-    }
-
-    private func shapeFrame(for kind: ShapeKind, in size: CGSize) -> CGSize {
-        let base = min(size.width, size.height)
-
-        switch kind {
-        case .circle:
-            return CGSize(width: base * 0.74, height: base * 0.74)
-        case .oval:
-            return CGSize(width: base * 0.94, height: base * 0.56)
-        case .triangle:
-            return CGSize(width: base * 0.72, height: base * 0.80)
-        case .square:
-            return CGSize(width: base * 0.68, height: base * 0.68)
-        case .rectangle:
-            return CGSize(width: base * 0.96, height: base * 0.58)
-        case .diamond:
-            return CGSize(width: base * 0.72, height: base * 0.72)
-        case .arrow:
-            return CGSize(width: base * 0.96, height: base * 0.58)
-        case .heart, .star:
-            return CGSize(width: base * 0.78, height: base * 0.78)
-        case .crescent:
-            return CGSize(width: base * 0.80, height: base * 0.80)
-        case .cloud, .pentagon, .hexagon, .octagon:
-            return CGSize(width: base * 0.82, height: base * 0.82)
-        case .rhombus:
-            return CGSize(width: base * 0.86, height: base * 0.62)
+        .frame(width: size.width, height: size.height)
+        #else
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            IPhoneCard(subject: subject, color: color, showsCaption: false)
+                .frame(width: size.width, height: size.height)
+        } else {
+            switch subject {
+            case .letter(let card):
+                IPadLetterCard(card: card, color: color, showsCaption: false)
+            case .number(let card):
+                IPadNumberCard(card: card, color: color, showsCaption: false)
+            case .shape(let card):
+                IPadShapeCard(card: card, color: color, showsCaption: false)
+            case .colour(let card):
+                FullScreenColourCard(card: card, showsLabel: false)
+            }
         }
-    }
-
-    private var symbolColor: Color {
-        prompt.displayColor.adaptedForDarkMode(colorScheme)
+        #endif
     }
 
     private func handlePrimaryAction() {
-        prompt = RandomPrompt.random(excluding: prompt)
+        earlierPrompts.append(prompt)
+        if earlierPrompts.count > 50 {
+            earlierPrompts.removeFirst()
+        }
+        prompt = laterPrompts.popLast() ?? RandomPrompt.random(excluding: prompt)
+        if isAutoPlaying {
+            scheduleNextPrompt()
+        }
+    }
+
+    private func showPreviousPrompt() {
+        guard let previous = earlierPrompts.popLast() else { return }
+        laterPrompts.append(prompt)
+        prompt = previous
+        if isAutoPlaying {
+            scheduleNextPrompt()
+        }
+    }
+
+    private func toggleAutoPlay() {
+        if isAutoPlaying {
+            stopAutoPlay()
+        } else {
+            isAutoPlaying = true
+            scheduleNextPrompt()
+        }
+    }
+
+    private func scheduleNextPrompt() {
+        autoPlayTimer?.invalidate()
+        autoPlayStartedAt = Date()
+        let timer = Timer(timeInterval: autoPlayInterval, repeats: false) { _ in
+            handlePrimaryAction()
+        }
+        autoPlayTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func stopAutoPlay() {
+        isAutoPlaying = false
+        autoPlayTimer?.invalidate()
+        autoPlayTimer = nil
+        autoPlayStartedAt = nil
     }
 }
 

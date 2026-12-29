@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ColourGridView: View {
     let colours: [ColourCard]
+    @Environment(\.colorScheme) private var colorScheme
     @FocusState var focusedTarget: FocusTarget?
     var onBackToModeSelection: () -> Void
     var onGridMove: (NavigationDirection) -> Void
@@ -14,7 +15,6 @@ struct ColourGridView: View {
     var onSelectTile: (Int) -> Void
 
     private let columns = 4
-    private let focusBlue = Color(red: 0.87, green: 0.94, blue: 1.0)
 
     var body: some View {
         GeometryReader { geo in
@@ -38,7 +38,7 @@ struct ColourGridView: View {
                             Rectangle()
                                 .fill(item.color)
                                 .overlay {
-                                    if item.kind == .white {
+                                    if item.kind == .white || item.kind == .black {
                                         Rectangle().strokeBorder(Color(white: 0.72), lineWidth: 2)
                                     }
                                 }
@@ -52,7 +52,7 @@ struct ColourGridView: View {
                         .frame(width: cellWidth, height: cellHeight)
                         .background(
                             RoundedRectangle(cornerRadius: AppLayout.gridTileCornerRadius, style: .continuous)
-                                .fill(isFocused ? focusBlue : .clear)
+                                .fill(isFocused ? Color.gridFocusBackground(for: colorScheme) : .clear)
                         )
                     }
                     .buttonStyle(.borderless)
@@ -63,7 +63,7 @@ struct ColourGridView: View {
             .padding(.horizontal, hPad)
             .padding(.vertical, vPad)
             .frame(width: geo.size.width, height: geo.size.height)
-            .background(Color.appBackground)
+            .background(AppBackground())
             .environment(\.isFocusEffectEnabled, false)
             #if os(tvOS)
             .onMoveCommand { direction in
