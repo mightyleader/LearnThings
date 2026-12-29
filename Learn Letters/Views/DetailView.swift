@@ -175,3 +175,76 @@ struct AutoPlayToolbarControls: View {
         }
     }
 }
+
+/// Drives auto-play on every screen that has a play button.
+@MainActor
+@Observable
+final class AutoPlayer {
+    private(set) var isPlaying = false
+    /// When the current countdown began, for the countdown ring.
+    private(set) var startDate: Date?
+    @ObservationIgnored private var interval: TimeInterval = 0
+    @ObservationIgnored private var step: (() -> Void)?
+    @ObservationIgnored private var task: Task<Void, Never>?
+
+    /// Starts calling `step` every `interval` seconds, or stops if already playing.
+    func toggle(every interval: TimeInterval, step: @escaping () -> Void) {
+        if isPlaying {
+            stop()
+        } else {
+            isPlaying = true
+            self.interval = interval
+            self.step = step
+            scheduleNext()
+        }
+    }
+
+    /// Gives the card now on screen a full countdown, after a manual move.
+    func restartCountdown() {
+        if isPlaying {
+            scheduleNext()
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        task = nil
+        step = nil
+        isPlaying = false
+        startDate = nil
+    }
+
+    private func scheduleNext() {
+        task?.cancel()
+        startDate = Date()
+        task = Task { [weak self, interval] in
+            try? await Task.sleep(for: .seconds(interval))
+            guard !Task.isCancelled, let self else { return }
+            let step = self.step
+            self.scheduleNext()
+            step?()
+        }
+    }
+}
+
+private struct AutoPlayLifecycle: ViewModifier {
+    let player: AutoPlayer
+    @Environment(\.scenePhase) private var scenePhase
+
+    func body(content: Content) -> some View {
+        content
+            .onDisappear { player.stop() }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase != .active {
+                    player.stop()
+                }
+            }
+    }
+}
+
+extension View {
+    /// Stops auto-play when this view goes away or the app leaves the foreground.
+    func stopsAutoPlay(_ player: AutoPlayer) -> some View {
+        modifier(AutoPlayLifecycle(player: player))
+    }
+}

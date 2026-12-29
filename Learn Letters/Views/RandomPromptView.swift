@@ -121,9 +121,7 @@ struct RandomPromptView: View {
     @State private var earlierPrompts: [RandomPrompt] = []
     /// Prompts stepped back from, replayed before new ones are made.
     @State private var laterPrompts: [RandomPrompt] = []
-    @State private var isAutoPlaying = false
-    @State private var autoPlayTimer: Timer?
-    @State private var autoPlayStartedAt: Date?
+    @State private var autoPlay = AutoPlayer()
     @Environment(\.colorScheme) private var colorScheme
     @FocusState private var isPromptFocused: Bool
     private let autoPlayInterval: TimeInterval = 4
@@ -157,8 +155,8 @@ struct RandomPromptView: View {
                 #endif
 
                 #if os(tvOS)
-                if let autoPlayStartedAt {
-                    AutoPlayCornerIndicator(startDate: autoPlayStartedAt, duration: autoPlayInterval)
+                if let startDate = autoPlay.startDate {
+                    AutoPlayCornerIndicator(startDate: startDate, duration: autoPlayInterval)
                 }
                 #endif
             }
@@ -177,11 +175,11 @@ struct RandomPromptView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayInterval, toggle: toggleAutoPlay)
+                AutoPlayToolbarControls(isPlaying: autoPlay.isPlaying, startDate: autoPlay.startDate, duration: autoPlayInterval, toggle: toggleAutoPlay)
             }
         }
         #endif
-        .onDisappear(perform: stopAutoPlay)
+        .stopsAutoPlay(autoPlay)
     }
 
     /// The same card the content pages show on this device, without its words.
@@ -228,44 +226,20 @@ struct RandomPromptView: View {
             earlierPrompts.removeFirst()
         }
         prompt = laterPrompts.popLast() ?? RandomPrompt.random(excluding: prompt)
-        if isAutoPlaying {
-            scheduleNextPrompt()
-        }
+        autoPlay.restartCountdown()
     }
 
     private func showPreviousPrompt() {
         guard let previous = earlierPrompts.popLast() else { return }
         laterPrompts.append(prompt)
         prompt = previous
-        if isAutoPlaying {
-            scheduleNextPrompt()
-        }
+        autoPlay.restartCountdown()
     }
 
     private func toggleAutoPlay() {
-        if isAutoPlaying {
-            stopAutoPlay()
-        } else {
-            isAutoPlaying = true
-            scheduleNextPrompt()
-        }
-    }
-
-    private func scheduleNextPrompt() {
-        autoPlayTimer?.invalidate()
-        autoPlayStartedAt = Date()
-        let timer = Timer(timeInterval: autoPlayInterval, repeats: false) { _ in
+        autoPlay.toggle(every: autoPlayInterval) {
             handlePrimaryAction()
         }
-        autoPlayTimer = timer
-        RunLoop.main.add(timer, forMode: .common)
-    }
-
-    private func stopAutoPlay() {
-        isAutoPlaying = false
-        autoPlayTimer?.invalidate()
-        autoPlayTimer = nil
-        autoPlayStartedAt = nil
     }
 }
 

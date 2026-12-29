@@ -162,9 +162,7 @@ struct LetterContentView: View {
     @State private var selectedIndex = 0
     @State private var showingGrid = true
     @FocusState private var focusedTarget: FocusTarget?
-    @State private var isAutoPlayActive = false
-    @State private var autoPlayTimer: Timer?
-    @State private var detailAutoPlayStartedAt: Date?
+    @State private var autoPlay = AutoPlayer()
 
     private let alphabet = LetterCard.samples
     private let gridDwellTime: TimeInterval = 1.0
@@ -191,7 +189,7 @@ struct LetterContentView: View {
                 DetailView(
                     currentLetter: currentLetter,
                     focusedTarget: _focusedTarget,
-                    autoPlayStartedAt: detailAutoPlayStartedAt,
+                    autoPlayStartedAt: autoPlay.startDate,
                     autoPlayInterval: detailDwellTime,
                     onDetailMove: handleHeroMove,
                     onDetailPlayPause: handleDetailPlayPause,
@@ -205,9 +203,7 @@ struct LetterContentView: View {
             focusedTarget = .tile(alphabet[selectedIndex].letter)
             speaker.speak(letterFor: alphabet[selectedIndex])
         }
-        .onDisappear {
-            stopAutoPlay()
-        }
+        .stopsAutoPlay(autoPlay)
         .onChange(of: selectedIndex) { _, newValue in
             if showingGrid {
                 speaker.speak(letterFor: alphabet[newValue])
@@ -216,12 +212,12 @@ struct LetterContentView: View {
             }
         }
         .onChange(of: showingGrid) { _, _ in
-            stopAutoPlay()
+            autoPlay.stop()
         }
     }
 
     private func handleHeroMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         switch direction {
         case .left:
             previousLetter()
@@ -233,7 +229,7 @@ struct LetterContentView: View {
     }
 
     private func handleSelectTile(_ index: Int) {
-        stopAutoPlay()
+        autoPlay.stop()
         selectedIndex = index
         showingGrid = false
         focusedTarget = .hero
@@ -255,60 +251,20 @@ struct LetterContentView: View {
     }
 
     private func handleGridPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            startAutoPlayGrid()
+        autoPlay.toggle(every: gridDwellTime) {
+            nextLetter()
+            focusedTarget = .tile(alphabet[selectedIndex].letter)
         }
     }
 
     private func handleDetailPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            startAutoPlayDetail()
+        autoPlay.toggle(every: detailDwellTime) {
+            nextLetter()
         }
-    }
-
-    private func startAutoPlayGrid() {
-        isAutoPlayActive = true
-        scheduleNextGridLetter()
-    }
-
-    private func startAutoPlayDetail() {
-        isAutoPlayActive = true
-        scheduleNextDetailLetter()
-    }
-
-    private func scheduleNextGridLetter() {
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: gridDwellTime, repeats: false) { _ in
-            if isAutoPlayActive {
-                nextLetter()
-                focusedTarget = .tile(alphabet[selectedIndex].letter)
-                scheduleNextGridLetter()
-            }
-        }
-    }
-
-    private func scheduleNextDetailLetter() {
-        detailAutoPlayStartedAt = Date()
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: detailDwellTime, repeats: false) { _ in
-            if isAutoPlayActive {
-                nextLetter()
-                scheduleNextDetailLetter()
-            }
-        }
-    }
-
-    private func stopAutoPlay() {
-        isAutoPlayActive = false
-        autoPlayTimer?.invalidate()
-        autoPlayTimer = nil
-        detailAutoPlayStartedAt = nil
     }
 
     private func handleGridMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         guard !alphabet.isEmpty else { return }
 
         let columns = AppLayout.gridColumns
@@ -371,9 +327,7 @@ struct NumberContentView: View {
     @State private var selectedIndex = 0
     @State private var showingGrid = true
     @FocusState private var focusedTarget: FocusTarget?
-    @State private var isAutoPlayActive = false
-    @State private var autoPlayTimer: Timer?
-    @State private var detailAutoPlayStartedAt: Date?
+    @State private var autoPlay = AutoPlayer()
 
     private let numbers = NumberCard.samples
     private let gridDwellTime: TimeInterval = 1.0
@@ -400,7 +354,7 @@ struct NumberContentView: View {
                 NumberDetailView(
                     currentNumber: currentNumber,
                     focusedTarget: _focusedTarget,
-                    autoPlayStartedAt: detailAutoPlayStartedAt,
+                    autoPlayStartedAt: autoPlay.startDate,
                     autoPlayInterval: detailDwellTime,
                     onDetailMove: handleHeroMove,
                     onDetailPlayPause: handleDetailPlayPause,
@@ -414,9 +368,7 @@ struct NumberContentView: View {
             focusedTarget = .tile(numbers[selectedIndex].id)
             speaker.speak(numberFor: numbers[selectedIndex])
         }
-        .onDisappear {
-            stopAutoPlay()
-        }
+        .stopsAutoPlay(autoPlay)
         .onChange(of: selectedIndex) { _, newValue in
             if showingGrid {
                 speaker.speak(numberFor: numbers[newValue])
@@ -425,12 +377,12 @@ struct NumberContentView: View {
             }
         }
         .onChange(of: showingGrid) { _, _ in
-            stopAutoPlay()
+            autoPlay.stop()
         }
     }
 
     private func handleHeroMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         switch direction {
         case .left:
             previousNumber()
@@ -442,7 +394,7 @@ struct NumberContentView: View {
     }
 
     private func handleSelectTile(_ index: Int) {
-        stopAutoPlay()
+        autoPlay.stop()
         selectedIndex = index
         showingGrid = false
         focusedTarget = .hero
@@ -464,60 +416,20 @@ struct NumberContentView: View {
     }
 
     private func handleGridPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            startAutoPlayGrid()
+        autoPlay.toggle(every: gridDwellTime) {
+            nextNumber()
+            focusedTarget = .tile(numbers[selectedIndex].id)
         }
     }
 
     private func handleDetailPlayPause() {
-        if isAutoPlayActive {
-            stopAutoPlay()
-        } else {
-            startAutoPlayDetail()
+        autoPlay.toggle(every: detailDwellTime) {
+            nextNumber()
         }
-    }
-
-    private func startAutoPlayGrid() {
-        isAutoPlayActive = true
-        scheduleNextGridNumber()
-    }
-
-    private func startAutoPlayDetail() {
-        isAutoPlayActive = true
-        scheduleNextDetailNumber()
-    }
-
-    private func scheduleNextGridNumber() {
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: gridDwellTime, repeats: false) { _ in
-            if isAutoPlayActive {
-                nextNumber()
-                focusedTarget = .tile(numbers[selectedIndex].id)
-                scheduleNextGridNumber()
-            }
-        }
-    }
-
-    private func scheduleNextDetailNumber() {
-        detailAutoPlayStartedAt = Date()
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: detailDwellTime, repeats: false) { _ in
-            if isAutoPlayActive {
-                nextNumber()
-                scheduleNextDetailNumber()
-            }
-        }
-    }
-
-    private func stopAutoPlay() {
-        isAutoPlayActive = false
-        autoPlayTimer?.invalidate()
-        autoPlayTimer = nil
-        detailAutoPlayStartedAt = nil
     }
 
     private func handleGridMove(_ direction: NavigationDirection) {
-        stopAutoPlay()
+        autoPlay.stop()
         guard !numbers.isEmpty else { return }
 
         let columns = AppLayout.gridColumns
@@ -598,10 +510,8 @@ private struct IPadLearningView: View {
     @State private var currentShapeIndex: Int = 0
     @State private var currentColourIndex: Int = 0
 
-    @State private var isAutoPlaying = false
+    @State private var autoPlay = AutoPlayer()
     @State private var isAutoAdvancing = false
-    @State private var autoPlayTimer: Timer?
-    @State private var autoPlayStartedAt: Date?
     private let autoPlayDwellTime: TimeInterval = 4.0
 
     private let sidebarRowVerticalPadding: CGFloat = 8
@@ -723,7 +633,7 @@ private struct IPadLearningView: View {
                 .toolbar {
                     if isDetailCardSelected {
                         ToolbarItem(placement: .topBarTrailing) {
-                            AutoPlayToolbarControls(isPlaying: isAutoPlaying, startDate: autoPlayStartedAt, duration: autoPlayDwellTime, toggle: toggleAutoPlay)
+                            AutoPlayToolbarControls(isPlaying: autoPlay.isPlaying, startDate: autoPlay.startDate, duration: autoPlayDwellTime, toggle: toggleAutoPlay)
                         }
                     }
                 }
@@ -736,12 +646,12 @@ private struct IPadLearningView: View {
                 selection = .mode(.letters)
             }
         }
-        .onDisappear(perform: stopAutoPlay)
+        .stopsAutoPlay(autoPlay)
         .onChange(of: selection) { _, newValue in
             if isAutoAdvancing {
                 isAutoAdvancing = false
             } else {
-                stopAutoPlay()
+                autoPlay.stop()
             }
             handleSelectionChange(newValue)
         }
@@ -757,29 +667,9 @@ private struct IPadLearningView: View {
     }
 
     private func toggleAutoPlay() {
-        if isAutoPlaying {
-            stopAutoPlay()
-        } else {
-            isAutoPlaying = true
-            scheduleNextAutoPlayCard()
+        autoPlay.toggle(every: autoPlayDwellTime) {
+            advanceToNextCard()
         }
-    }
-
-    private func scheduleNextAutoPlayCard() {
-        autoPlayStartedAt = Date()
-        autoPlayTimer = Timer.scheduledTimer(withTimeInterval: autoPlayDwellTime, repeats: false) { _ in
-            if isAutoPlaying {
-                advanceToNextCard()
-                scheduleNextAutoPlayCard()
-            }
-        }
-    }
-
-    private func stopAutoPlay() {
-        isAutoPlaying = false
-        autoPlayTimer?.invalidate()
-        autoPlayTimer = nil
-        autoPlayStartedAt = nil
     }
 
     private func advanceToNextCard() {
@@ -798,7 +688,7 @@ private struct IPadLearningView: View {
             currentColourIndex = (currentColourIndex + 1) % ColourCard.samples.count
             next = .colour(ColourCard.samples[currentColourIndex].kind)
         default:
-            stopAutoPlay()
+            autoPlay.stop()
             return
         }
         isAutoAdvancing = true
