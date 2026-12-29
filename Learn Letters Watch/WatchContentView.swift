@@ -103,15 +103,25 @@ private struct WatchCardBrowser: View {
                     WatchNumberDots(number: count, color: card.color.adaptedForDarkMode(colorScheme))
                 }
             }
-        case .symbol(let name):
-            Image(systemName: name)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
+        case .shape(let kind):
+            ShapeSymbolView(kind: kind, color: card.color.adaptedForDarkMode(colorScheme))
+                .aspectRatio(shapeAspectRatio(for: kind), contentMode: .fit)
                 .padding(4)
         case .swatch:
             EmptyView()
         }
+    }
+}
+
+private func shapeAspectRatio(for kind: ShapeKind) -> CGFloat {
+    // Same proportions as the iPhone detail view.
+    switch kind {
+    case .oval: 0.72 / 0.42
+    case .rectangle: 0.70 / 0.42
+    case .rhombus: 0.60 / 0.42
+    case .arrow: 0.72 / 0.44
+    case .triangle: 0.54 / 0.60
+    default: 1
     }
 }
 
@@ -181,7 +191,7 @@ private enum WatchLearningMode: String, CaseIterable, Identifiable, Hashable {
                 WatchLearningCard(
                     id: $0.id,
                     word: $0.label,
-                    visual: .symbol(symbol(for: $0.kind)),
+                    visual: .shape($0.kind),
                     color: $0.color
                 )
             }
@@ -197,31 +207,12 @@ private enum WatchLearningMode: String, CaseIterable, Identifiable, Hashable {
             }
         }
     }
-
-    private func symbol(for shape: ShapeKind) -> String {
-        switch shape {
-        case .circle: "circle"
-        case .oval: "oval"
-        case .triangle: "triangle"
-        case .square: "square"
-        case .rectangle: "rectangle"
-        case .diamond, .rhombus: "rhombus"
-        case .arrow: "arrow.right"
-        case .heart: "heart.fill"
-        case .crescent: "moon.fill"
-        case .star: "star.fill"
-        case .cloud: "cloud.fill"
-        case .pentagon: "pentagon"
-        case .hexagon: "hexagon"
-        case .octagon: "octagon"
-        }
-    }
 }
 
 private struct WatchLearningCard: Identifiable {
     enum Visual {
         case text(String)
-        case symbol(String)
+        case shape(ShapeKind)
         case swatch(Color)
     }
 
