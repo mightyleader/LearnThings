@@ -6,6 +6,9 @@
 //
 
 import SwiftUI
+import os
+
+private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "LearningThings", category: "palette")
 
 enum LearningPalette {
     private static let fallbackLetterColorTokens: [String: String] = [
@@ -131,7 +134,7 @@ enum LearningPalette {
         guard let url = Bundle.main.url(forResource: filename, withExtension: "txt"),
               let text = try? String(contentsOf: url, encoding: .utf8)
         else {
-            print("Warning: \(filename).txt missing or unreadable; using palette fallback colors")
+            logger.warning("\(filename, privacy: .public).txt missing or unreadable; using palette fallback colors")
             return [:]
         }
 
@@ -144,7 +147,7 @@ enum LearningPalette {
             if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
 
             guard let separator = trimmed.firstIndex(of: "=") else {
-                print("Warning: \(filename).txt:\(lineNumber) missing '=' -> \(rawLine)")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) missing '=' -> \(rawLine, privacy: .public)")
                 continue
             }
 
@@ -152,12 +155,12 @@ enum LearningPalette {
             let token = String(trimmed[trimmed.index(after: separator)...]).trimmingCharacters(in: .whitespacesAndNewlines)
 
             guard key.count == 1 else {
-                print("Warning: \(filename).txt:\(lineNumber) invalid key '\(key)'; expected A-Z")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) invalid key '\(key, privacy: .public)'; expected A-Z")
                 continue
             }
 
             guard let color = colorFromString(token) else {
-                print("Warning: \(filename).txt:\(lineNumber) invalid color '\(token)' for key '\(key)'")
+                logger.warning("\(filename, privacy: .public).txt:\(lineNumber, privacy: .public) invalid color '\(token, privacy: .public)' for key '\(key, privacy: .public)'")
                 continue
             }
 

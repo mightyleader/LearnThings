@@ -18,6 +18,7 @@ struct ContentView: View {
 
     @AppStorage(VoiceSettings.selectedVoiceIdentifierKey) private var selectedVoiceIdentifier = ""
     @AppStorage(VoiceSettings.voicesEnabledKey) private var voicesEnabled = true
+    @Environment(\.scenePhase) private var scenePhase
     @StateObject private var speaker: LetterSpeaker
     @State private var selectedMode: AppMode?
     @State private var showModeSelection = true
@@ -38,6 +39,11 @@ struct ContentView: View {
             }
             .onChange(of: voicesEnabled) { _, newValue in
                 speaker.isSpeechEnabled = newValue
+            }
+            .onChange(of: scenePhase) { _, newPhase in
+                if newPhase == .background {
+                    speaker.stopSpeaking()
+                }
             }
             #if os(tvOS)
             .focusEffectDisabled(true)
