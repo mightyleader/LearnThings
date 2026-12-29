@@ -604,9 +604,6 @@ private struct IPadLearningView: View {
     @State private var autoPlayStartedAt: Date?
     private let autoPlayDwellTime: TimeInterval = 4.0
 
-    private let sidebarModeFontSize: CGFloat = 22
-    private let sidebarItemFontSize: CGFloat = 20
-    private let sidebarSecondaryFontSize: CGFloat = 16
     private let sidebarRowVerticalPadding: CGFloat = 8
     private let sidebarMinRowHeight: CGFloat = 64
 
@@ -618,9 +615,10 @@ private struct IPadLearningView: View {
                         NavigationLink(value: sidebarSelection(for: mode)) {
                             HStack(spacing: 12) {
                                 Image(systemName: mode.systemImage)
+                                    .accessibilityHidden(true)
                                 Text(mode.title)
                             }
-                            .font(.system(size: sidebarModeFontSize, weight: .semibold, design: .default))
+                            .font(.title2.weight(.semibold))
                             .padding(.vertical, sidebarRowVerticalPadding)
                         }
                         .listRowBackground(selectedRowBackground(isSelected: selection == sidebarSelection(for: mode)))
@@ -634,7 +632,7 @@ private struct IPadLearningView: View {
                             ForEach(LetterCard.samples) { card in
                                 NavigationLink(value: IPadSidebarSelection.letter(card.letter)) {
                                     Text("\(card.uppercaseLetter)  ·  \(card.word)")
-                                        .font(.system(size: sidebarItemFontSize, weight: .semibold, design: .default))
+                                        .font(.title3.weight(.semibold))
                                         .padding(.vertical, sidebarRowVerticalPadding)
                                 }
                                 .listRowBackground(selectedRowBackground(isSelected: selection == .letter(card.letter)))
@@ -643,7 +641,7 @@ private struct IPadLearningView: View {
                             ForEach(NumberCard.samples) { card in
                                 NavigationLink(value: IPadSidebarSelection.number(card.number)) {
                                     Text("\(card.displayNumber)  ·  \(card.word)")
-                                        .font(.system(size: sidebarItemFontSize, weight: .semibold, design: .default))
+                                        .font(.title3.weight(.semibold))
                                         .padding(.vertical, sidebarRowVerticalPadding)
                                 }
                                 .listRowBackground(selectedRowBackground(isSelected: selection == .number(card.number)))
@@ -655,7 +653,7 @@ private struct IPadLearningView: View {
                                         shapeSidebarIcon(for: card)
                                         Text(card.label)
                                     }
-                                    .font(.system(size: sidebarItemFontSize, weight: .semibold, design: .default))
+                                    .font(.title3.weight(.semibold))
                                     .padding(.vertical, sidebarRowVerticalPadding)
                                 }
                                 .listRowBackground(selectedRowBackground(isSelected: selection == .shape(card.kind)))
@@ -667,9 +665,16 @@ private struct IPadLearningView: View {
                                         Image(systemName: "square.fill")
                                             .font(.system(size: 24, weight: .bold, design: .default))
                                             .foregroundStyle(card.color)
+                                            .background {
+                                                // Outline so black and white stay visible.
+                                                Image(systemName: "square")
+                                                    .font(.system(size: 24))
+                                                    .foregroundStyle(.gray)
+                                            }
+                                            .accessibilityHidden(true)
                                         Text(card.label)
                                     }
-                                    .font(.system(size: sidebarItemFontSize, weight: .semibold, design: .default))
+                                    .font(.title3.weight(.semibold))
                                     .padding(.vertical, sidebarRowVerticalPadding)
                                 }
                                 .listRowBackground(selectedRowBackground(isSelected: selection == .colour(card.kind)))
@@ -685,13 +690,14 @@ private struct IPadLearningView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(spacing: 12) {
                                 Image(systemName: voicesEnabled ? "speaker.wave.2" : "speaker.slash")
+                                    .accessibilityLabel(voicesEnabled ? "On" : "Off")
                                 Text("Voices")
                             }
-                            .font(.system(size: sidebarModeFontSize, weight: .semibold, design: .default))
+                            .font(.title2.weight(.semibold))
                             
                             if voicesEnabled && !selectedVoiceIdentifier.isEmpty {
                                 Text(speaker.selectedVoiceDisplayName)
-                                    .font(.system(size: sidebarSecondaryFontSize, weight: .regular, design: .default))
+                                    .font(.callout)
                                     .foregroundStyle(.secondary)
                                     .padding(.leading, 36)
                             }
@@ -1018,9 +1024,10 @@ private struct IPadLearningView: View {
     private func shapeSidebarIcon(for card: ShapeCard) -> some View {
         let size = shapeSidebarIconSize(for: card.kind)
 
-        ShapeSymbolView(kind: card.kind, color: card.color)
+        ShapeSymbolView(kind: card.kind, color: card.color.adapted(for: colorScheme))
             .frame(width: size.width, height: size.height)
             .frame(width: 30, height: 24)
+            .accessibilityHidden(true)
     }
 
     private func shapeSidebarIconSize(for kind: ShapeKind) -> CGSize {
@@ -1149,6 +1156,7 @@ private struct LetterPosterGrid: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel("\(card.letter), \(card.word)")
                 }
             }
             .frame(maxWidth: .infinity)
@@ -1156,7 +1164,7 @@ private struct LetterPosterGrid: View {
     }
 
     private func posterLetterColor(for card: LetterCard) -> Color {
-        card.color.adaptedForDarkMode(colorScheme)
+        card.color.adapted(for: colorScheme)
     }
 }
 
@@ -1182,7 +1190,7 @@ private struct NumberPosterGrid: View {
                         VStack(spacing: tileHeight * 0.05) {
                             Text(card.displayNumber)
                                 .font(.system(size: numberSize, weight: .bold, design: .rounded))
-                                .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
+                                .foregroundStyle(card.color.adapted(for: colorScheme))
                                 .minimumScaleFactor(0.6)
                                 .lineLimit(1)
 
@@ -1194,6 +1202,7 @@ private struct NumberPosterGrid: View {
 
                             PosterNumberDots(number: card.number)
                                 .frame(height: dotsAreaHeight, alignment: .top)
+                                .accessibilityHidden(true)
                         }
                         .frame(width: itemWidth, height: tileHeight)
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
@@ -1203,6 +1212,7 @@ private struct NumberPosterGrid: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    .accessibilityLabel(card.word)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -1229,7 +1239,7 @@ private struct ShapePosterGrid: View {
                         onSelectShape(card.kind)
                     } label: {
                         VStack(spacing: tileHeight * 0.10) {
-                            ShapeSymbolView(kind: card.kind, color: card.color.adaptedForDarkMode(colorScheme))
+                            ShapeSymbolView(kind: card.kind, color: card.color.adapted(for: colorScheme))
                                 .frame(width: shapeSize(for: card.kind, baseWidth: shapeBase).width, height: shapeSize(for: card.kind, baseWidth: shapeBase).height)
                                 .frame(maxHeight: .infinity)
 
@@ -1294,7 +1304,7 @@ private struct ColourPosterGrid: View {
                             RoundedRectangle(cornerRadius: 16, style: .continuous)
                                 .fill(card.color)
                                 .overlay {
-                                    if card.kind == .white {
+                                    if card.kind == .white || card.kind == .black {
                                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                                             .strokeBorder(Color(white: 0.76), lineWidth: 2)
                                     }
@@ -1381,7 +1391,7 @@ private struct IPadLetterDetailView: View {
             VStack(spacing: 28) {
                 Text(card.uppercaseLetter)
                     .font(.system(size: symbolSize, weight: .bold, design: .rounded))
-                    .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
+                    .foregroundStyle(card.color.adapted(for: colorScheme))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1398,7 +1408,7 @@ private struct IPadLetterDetailView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(32)
         }
-        .detailNavigationGestures(onBack: onSwipeRight, onForward: onSwipeLeft)
+        .detailNavigationGestures(label: "\(card.letter) is for \(card.word)", onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 }
 
@@ -1417,7 +1427,7 @@ private struct IPadNumberDetailView: View {
             VStack(spacing: 28) {
                 Text(card.displayNumber)
                     .font(.system(size: symbolSize, weight: .bold, design: .rounded))
-                    .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
+                    .foregroundStyle(card.color.adapted(for: colorScheme))
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1433,7 +1443,7 @@ private struct IPadNumberDetailView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(32)
         }
-        .detailNavigationGestures(onBack: onSwipeRight, onForward: onSwipeLeft)
+        .detailNavigationGestures(label: card.word, onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 
     private func dotsForNumber(_ number: Int) -> some View {
@@ -1492,7 +1502,7 @@ private struct IPadShapeDetailView: View {
             let symbolSize = shapeSymbolSize(maxSize: maxSize)
 
             VStack(spacing: 28) {
-                ShapeSymbolView(kind: card.kind, color: card.color.adaptedForDarkMode(colorScheme))
+                ShapeSymbolView(kind: card.kind, color: card.color.adapted(for: colorScheme))
                     .frame(width: symbolSize.width, height: symbolSize.height)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -1504,7 +1514,7 @@ private struct IPadShapeDetailView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(32)
         }
-        .detailNavigationGestures(onBack: onSwipeRight, onForward: onSwipeLeft)
+        .detailNavigationGestures(label: card.label, onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 
     private func shapeSymbolSize(maxSize: CGFloat) -> CGSize {
@@ -1533,13 +1543,14 @@ private struct IPadColourDetailView: View {
     var body: some View {
         FullScreenColourCard(card: card)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .detailNavigationGestures(onBack: onSwipeRight, onForward: onSwipeLeft)
+        .detailNavigationGestures(label: card.label, onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 }
 
 // One gesture handles both taps and swipes so neither can swallow the other.
 // Movement under the threshold is a tap: left third goes back, the rest goes forward.
 private struct DetailNavigationGestures: ViewModifier {
+    let label: String
     let onBack: () -> Void
     let onForward: () -> Void
 
@@ -1556,6 +1567,16 @@ private struct DetailNavigationGestures: ViewModifier {
                             handleGesture(value, width: geometry.size.width)
                         }
                 )
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityHint("Swipe up or down to change card")
+                .accessibilityAdjustableAction { direction in
+                    switch direction {
+                    case .increment: onForward()
+                    case .decrement: onBack()
+                    @unknown default: break
+                    }
+                }
         }
     }
 
@@ -1583,8 +1604,8 @@ private struct DetailNavigationGestures: ViewModifier {
 }
 
 private extension View {
-    func detailNavigationGestures(onBack: @escaping () -> Void, onForward: @escaping () -> Void) -> some View {
-        modifier(DetailNavigationGestures(onBack: onBack, onForward: onForward))
+    func detailNavigationGestures(label: String, onBack: @escaping () -> Void, onForward: @escaping () -> Void) -> some View {
+        modifier(DetailNavigationGestures(label: label, onBack: onBack, onForward: onForward))
     }
 }
 

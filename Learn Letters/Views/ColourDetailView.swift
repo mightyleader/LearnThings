@@ -26,16 +26,21 @@ struct FullScreenColourCard: View {
 
 struct IPhoneColourCard: View {
     let card: ColourCard
+    @ScaledMetric(relativeTo: .largeTitle) private var labelSize: CGFloat = 54
 
     var body: some View {
         Text(card.label)
-            .font(.system(size: 54, weight: .bold, design: .default))
+            .font(.system(size: labelSize, weight: .bold, design: .default))
             .foregroundStyle(card.kind.labelColor)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(card.color)
             .clipShape(RoundedRectangle(cornerRadius: 28))
+            .overlay {
+                // Keeps the black and white cards visible against a matching background.
+                RoundedRectangle(cornerRadius: 28).strokeBorder(.gray.opacity(0.5), lineWidth: 2)
+            }
             .padding(24)
     }
 }
@@ -59,6 +64,7 @@ struct ColourDetailView: View {
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
+                .accessibilityLabel(currentColour.label)
                 .focusEffectDisabled()
                 .contentShape(Rectangle())
 

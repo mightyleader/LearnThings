@@ -20,6 +20,7 @@ struct IPhoneLearningView: View {
                                     .foregroundStyle(.white)
                                     .frame(width: 60, height: 60)
                                     .background(Color.accentColor.gradient, in: RoundedRectangle(cornerRadius: 14))
+                                    .accessibilityHidden(true)
                                 Text(mode.title)
                                     .font(.title2.weight(.semibold))
                             }
@@ -79,6 +80,8 @@ private struct IPhoneCardPager: View {
     @ObservedObject var speaker: LetterSpeaker
 
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var wordSize: CGFloat = 44
     @State private var selectedIndex = 0
     @State private var isAutoPlaying = false
     @State private var autoPlayTimer: Timer?
@@ -105,6 +108,11 @@ private struct IPhoneCardPager: View {
                     .onTapGesture {
                         advance()
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spokenName(at: index))
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityHint("Shows the next one")
+                    .accessibilityAction { advance() }
             }
         }
         .tabViewStyle(.page(indexDisplayMode: .never))
@@ -149,12 +157,12 @@ private struct IPhoneCardPager: View {
                 VStack(spacing: 12) {
                     Text(card.uppercaseLetter)
                         .font(.system(size: geo.size.height * 0.55, weight: .bold, design: .rounded))
-                        .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
+                        .foregroundStyle(card.color.adapted(for: colorScheme))
                         .minimumScaleFactor(0.2)
                         .lineLimit(1)
                         .frame(height: geo.size.height * 0.6)
                     Text(card.word)
-                        .font(.system(size: 44, weight: .semibold))
+                        .font(.system(size: wordSize, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -168,16 +176,16 @@ private struct IPhoneCardPager: View {
                 VStack(spacing: 12) {
                     Text(card.displayNumber)
                         .font(.system(size: geo.size.height * 0.45, weight: .bold, design: .rounded))
-                        .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
+                        .foregroundStyle(card.color.adapted(for: colorScheme))
                         .minimumScaleFactor(0.2)
                         .lineLimit(1)
                         .frame(height: geo.size.height * 0.5)
                     Text(card.word)
-                        .font(.system(size: 44, weight: .semibold))
+                        .font(.system(size: wordSize, weight: .semibold))
                         .foregroundStyle(.primary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
-                    IPhoneNumberDots(number: card.number, color: card.color.adaptedForDarkMode(colorScheme))
+                    IPhoneNumberDots(number: card.number, color: card.color.adapted(for: colorScheme))
                         .frame(height: 90, alignment: .top)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -186,7 +194,7 @@ private struct IPhoneCardPager: View {
         case .shapes:
             let card = ShapeCard.samples[index]
             VStack(spacing: 24) {
-                ShapeSymbolView(kind: card.kind, color: card.color.adaptedForDarkMode(colorScheme))
+                ShapeSymbolView(kind: card.kind, color: card.color.adapted(for: colorScheme))
                     .aspectRatio(shapeAspectRatio(for: card.kind), contentMode: .fit)
                     .frame(maxWidth: 250, maxHeight: 250)
                 Text(card.label)
@@ -198,6 +206,16 @@ private struct IPhoneCardPager: View {
             IPhoneColourCard(card: card)
         case .random:
             EmptyView()
+        }
+    }
+
+    private func spokenName(at index: Int) -> String {
+        switch mode {
+        case .letters: "\(LetterCard.samples[index].letter) is for \(LetterCard.samples[index].word)"
+        case .numbers: NumberCard.samples[index].word
+        case .shapes: ShapeCard.samples[index].label
+        case .colours: ColourCard.samples[index].label
+        case .random: ""
         }
     }
 
@@ -242,7 +260,7 @@ private struct IPhoneCardPager: View {
 
     private func advance() {
         guard cardCount > 0 else { return }
-        withAnimation {
+        withAnimation(reduceMotion ? nil : .default) {
             selectedIndex = (selectedIndex + 1) % cardCount
         }
     }

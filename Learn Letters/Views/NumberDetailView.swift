@@ -33,7 +33,7 @@ struct NumberDetailView: View {
                     VStack(alignment: .center, spacing: contentHeight * 0.04) {
                         Text(currentNumber.displayNumber)
                             .font(.system(size: numberHeight * 0.8, weight: .bold, design: .rounded))
-                            .foregroundStyle(currentNumber.color.adaptedForDarkMode(colorScheme))
+                            .foregroundStyle(currentNumber.color.adapted(for: colorScheme))
                             .lineLimit(1)
                             .minimumScaleFactor(0.2)
                             .frame(width: contentWidth, height: numberHeight)
@@ -52,6 +52,7 @@ struct NumberDetailView: View {
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
+                .accessibilityLabel(currentNumber.word)
                 .contentShape(Rectangle())
 
                 #if os(iOS)

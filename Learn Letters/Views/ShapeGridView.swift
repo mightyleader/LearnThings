@@ -46,7 +46,7 @@ struct ShapeGridView: View {
                             onSelectTile(index)
                         } label: {
                             VStack(spacing: cellHeight * 0.10) {
-                                ShapeSymbolView(kind: item.kind, color: item.color.adaptedForDarkMode(colorScheme))
+                                ShapeSymbolView(kind: item.kind, color: item.color.adapted(for: colorScheme))
                                     .frame(width: symbolSize.width, height: symbolSize.height)
 
                                 Text(item.label)

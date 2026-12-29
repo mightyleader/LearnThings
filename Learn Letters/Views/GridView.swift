@@ -42,8 +42,8 @@ struct GridView: View {
                             uppercase: item.uppercaseLetter,
                             lowercase: item.lowercaseLetter,
                             separator: "",
-                            uppercaseColor: item.color.adaptedForDarkMode(colorScheme),
-                            lowercaseColor: item.color.adaptedForDarkMode(colorScheme).opacity(colorScheme == .dark ? 0.85 : 0.35),
+                            uppercaseColor: item.color.adapted(for: colorScheme),
+                            lowercaseColor: item.color.adapted(for: colorScheme).opacity(colorScheme == .dark ? 0.85 : 0.55),
                             font: .system(size: fontSize, weight: .bold, design: .rounded),
                             minimumScaleFactor: 0.8,
                             horizontalInset: max(2, fontSize * 0.08)
@@ -56,6 +56,7 @@ struct GridView: View {
                     }
                     .buttonStyle(.borderless)
                     .focused($focusedTarget, equals: .tile(item.letter))
+                    .accessibilityLabel("\(item.letter), \(item.word)")
                     .focusEffectDisabled()
                 }
             }

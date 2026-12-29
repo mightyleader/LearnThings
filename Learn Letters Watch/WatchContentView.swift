@@ -71,6 +71,15 @@ private struct WatchCardBrowser: View {
                     moveCard(by: value.translation.width < 0 ? 1 : -1)
                 }
         )
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(card.spokenName)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: moveCard(by: 1)
+            case .decrement: moveCard(by: -1)
+            @unknown default: break
+            }
+        }
         .focusable()
         .focused($isCardFocused)
         .onAppear { isCardFocused = true }
@@ -96,15 +105,15 @@ private struct WatchCardBrowser: View {
             VStack(spacing: 2) {
                 Text(value)
                     .font(.system(size: 160, weight: .bold, design: .rounded))
-                    .foregroundStyle(card.color.adaptedForDarkMode(colorScheme))
+                    .foregroundStyle(card.color.adapted(for: colorScheme))
                     .minimumScaleFactor(0.2)
                     .lineLimit(1)
                 if let count = card.dotCount, count > 0 {
-                    WatchNumberDots(number: count, color: card.color.adaptedForDarkMode(colorScheme))
+                    WatchNumberDots(number: count, color: card.color.adapted(for: colorScheme))
                 }
             }
         case .shape(let kind):
-            ShapeSymbolView(kind: kind, color: card.color.adaptedForDarkMode(colorScheme))
+            ShapeSymbolView(kind: kind, color: card.color.adapted(for: colorScheme))
                 .aspectRatio(shapeAspectRatio(for: kind), contentMode: .fit)
                 .padding(4)
         case .swatch:
@@ -222,4 +231,12 @@ private struct WatchLearningCard: Identifiable {
     let color: Color
     var dotCount: Int? = nil
     var labelColor: Color = .primary
+
+    var spokenName: String {
+        // Letters are read with their word, everything else by its name.
+        if case .text(let value) = visual, dotCount == nil {
+            return "\(value) is for \(word)"
+        }
+        return word
+    }
 }

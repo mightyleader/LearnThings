@@ -29,7 +29,7 @@ struct ShapeDetailView: View {
                 AppBackground().ignoresSafeArea()
 
                 Button(action: onSpeak) {
-                    ShapeSymbolView(kind: currentShape.kind, color: currentShape.color.adaptedForDarkMode(colorScheme))
+                    ShapeSymbolView(kind: currentShape.kind, color: currentShape.color.adapted(for: colorScheme))
                         .frame(width: symbolSize.width, height: symbolSize.height)
                         .padding(.top, topInset)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
@@ -45,6 +45,7 @@ struct ShapeDetailView: View {
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
+                .accessibilityLabel(currentShape.label)
                 .contentShape(Rectangle())
 
                 #if os(iOS)

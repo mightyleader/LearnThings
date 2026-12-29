@@ -57,7 +57,7 @@ struct NumberGridView: View {
                             } label: {
                                 Text(item.displayNumber)
                                     .font(.system(size: fontSize, weight: .bold, design: .rounded))
-                                    .foregroundStyle(item.color.adaptedForDarkMode(colorScheme))
+                                    .foregroundStyle(item.color.adapted(for: colorScheme))
                                     .tracking(item.number == 10 ? -1 : 0)
                                     .frame(width: tileWidth, height: cellHeight, alignment: .center)
                                     .background(
@@ -67,6 +67,7 @@ struct NumberGridView: View {
                             }
                             .buttonStyle(.borderless)
                             .focused($focusedTarget, equals: .tile(item.id))
+                            .accessibilityLabel(item.word)
                             .focusEffectDisabled()
                         }
                     }

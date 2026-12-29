@@ -32,8 +32,8 @@ struct DetailView: View {
                             uppercase: currentLetter.uppercaseLetter,
                             lowercase: currentLetter.lowercaseLetter,
                             separator: " ",
-                            uppercaseColor: currentLetter.color.adaptedForDarkMode(colorScheme),
-                            lowercaseColor: currentLetter.color.adaptedForDarkMode(colorScheme).opacity(colorScheme == .dark ? 0.85 : 0.35),
+                            uppercaseColor: currentLetter.color.adapted(for: colorScheme),
+                            lowercaseColor: currentLetter.color.adapted(for: colorScheme).opacity(colorScheme == .dark ? 0.85 : 0.55),
                             font: .system(size: letterSize, weight: .bold, design: .rounded),
                             minimumScaleFactor: 0.4,
                             horizontalInset: max(4, letterSize * 0.08)
@@ -48,6 +48,7 @@ struct DetailView: View {
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)
+                .accessibilityLabel("\(currentLetter.letter) is for \(currentLetter.word)")
                 .contentShape(Rectangle())
 
                 #if os(iOS)

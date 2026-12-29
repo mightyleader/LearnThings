@@ -104,6 +104,7 @@ struct ModeSelectionView: View {
                         .frame(width: voiceWidth, height: voiceHeight)
                     }
                     .focused($focusedButton, equals: .voice)
+                    .accessibilityLabel(voicesEnabled ? "Voices" : "Voices, off")
                 }
 
                 Spacer(minLength: geo.size.height * 0.035)
@@ -183,6 +184,7 @@ struct ModeSelectionView: View {
             .frame(width: width, height: height)
         }
         .focused($focusedButton, equals: modeFocus(mode))
+        .accessibilityLabel(mode.title)
     }
 
     private func modeFocus(_ mode: AppMode) -> ModeButton {

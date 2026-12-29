@@ -138,6 +138,8 @@ struct RandomPromptView: View {
                 .frame(width: geo.size.width, height: geo.size.height)
                 .focusEffectDisabled()
                 .focused($isPromptFocused)
+                .accessibilityLabel(prompt.answerText)
+                .accessibilityHint("Shows another one")
                 .contentShape(Rectangle())
 
                 #if os(tvOS)
@@ -255,7 +257,7 @@ struct RandomPromptView: View {
     }
 
     private var symbolColor: Color {
-        prompt.displayColor.adaptedForDarkMode(colorScheme)
+        prompt.displayColor.adapted(for: colorScheme, lightContrast: 1.5)
     }
 
     private func handlePrimaryAction() {
