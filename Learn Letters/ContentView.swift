@@ -1047,7 +1047,7 @@ private struct IPadLearningView: View {
     private func selectedRowBackground(isSelected: Bool) -> some View {
         if isSelected {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color.accentColor.opacity(colorScheme == .dark ? 0.38 : 0.18))
+                .fill(Color.accentColor.opacity(colorScheme == .dark ? 0.38 : 1))
         } else {
             Color.clear
         }
