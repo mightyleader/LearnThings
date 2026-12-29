@@ -28,7 +28,7 @@ struct ShapeDetailView: View {
             ZStack {
                 AppBackground().ignoresSafeArea()
 
-                Button(action: onSpeak) {
+                Button(action: { onDetailMove(.right) }) {
                     ShapeSymbolView(kind: currentShape.kind, color: currentShape.color.adapted(for: colorScheme))
                         .frame(width: symbolSize.width, height: symbolSize.height)
                         .padding(.top, topInset)

@@ -26,7 +26,7 @@ struct DetailView: View {
             ZStack {
                 AppBackground().ignoresSafeArea()
                 
-                Button(action: onSpeak) {
+                Button(action: { onDetailMove(.right) }) {
                     VStack(spacing: geo.size.height * AppLayout.detailVStackSpacingRatio) {
                         LetterPairLabel(
                             uppercase: currentLetter.uppercaseLetter,

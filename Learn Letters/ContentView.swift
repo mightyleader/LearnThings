@@ -1533,8 +1533,8 @@ private struct IPadColourDetailView: View {
 }
 
 // One gesture handles both taps and swipes so neither can swallow the other.
-// Movement under the threshold is a tap: left third goes back, the rest goes forward.
-private struct DetailNavigationGestures: ViewModifier {
+// Movement under the threshold is a tap, which always goes forward. Swipes go both ways.
+struct DetailNavigationGestures: ViewModifier {
     let label: String
     let onBack: () -> Void
     let onForward: () -> Void
@@ -1549,7 +1549,7 @@ private struct DetailNavigationGestures: ViewModifier {
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onEnded { value in
-                            handleGesture(value, width: geometry.size.width)
+                            handleGesture(value)
                         }
                 )
                 .accessibilityElement(children: .ignore)
@@ -1565,16 +1565,12 @@ private struct DetailNavigationGestures: ViewModifier {
         }
     }
 
-    private func handleGesture(_ value: DragGesture.Value, width: CGFloat) {
+    private func handleGesture(_ value: DragGesture.Value) {
         let horizontal = value.translation.width
         let vertical = value.translation.height
 
         if abs(horizontal) < swipeThreshold && abs(vertical) < swipeThreshold {
-            if value.startLocation.x < width / 3 {
-                onBack()
-            } else {
-                onForward()
-            }
+            onForward()
             return
         }
 
@@ -1588,7 +1584,7 @@ private struct DetailNavigationGestures: ViewModifier {
     }
 }
 
-private extension View {
+extension View {
     func detailNavigationGestures(label: String, onBack: @escaping () -> Void, onForward: @escaping () -> Void) -> some View {
         modifier(DetailNavigationGestures(label: label, onBack: onBack, onForward: onForward))
     }

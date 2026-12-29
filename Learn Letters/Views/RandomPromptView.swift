@@ -84,6 +84,10 @@ struct RandomPromptView: View {
     var onBackToModeSelection: () -> Void
 
     @State private var prompt = RandomPrompt.random()
+    /// Prompts already shown, so swiping back returns to them.
+    @State private var earlierPrompts: [RandomPrompt] = []
+    /// Prompts stepped back from, replayed before new ones are made.
+    @State private var laterPrompts: [RandomPrompt] = []
     @State private var isAutoPlaying = false
     @State private var autoPlayTimer: Timer?
     @State private var autoPlayStartedAt: Date?
@@ -93,54 +97,31 @@ struct RandomPromptView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let canvasWidth = geo.size.width * 0.84
-            let answerSize = min(geo.size.height * 0.085, geo.size.width * 0.058)
-            let verticalInset = geo.size.height * 0.03
-            let contentSpacing = geo.size.height * 0.04
-            let answerHeight = geo.size.height * 0.12
-            let canvasHeight = max(0, geo.size.height - (verticalInset * 2) - (contentSpacing * 3) - answerHeight)
-
             ZStack {
                 AppBackground().ignoresSafeArea()
                 
-                Button(action: handlePrimaryAction) {
-                    Group {
-                        if prompt.isColourOnly {
-                            colourCard
-                        } else {
-                            VStack(spacing: contentSpacing) {
-                                Spacer(minLength: verticalInset)
-
-                                promptSymbol(in: CGSize(width: canvasWidth, height: canvasHeight))
-                                    .frame(width: canvasWidth, height: canvasHeight)
-
-                                Text(prompt.answerText)
-                                    .font(.system(size: answerSize, weight: .bold, design: .default))
-                                    .foregroundStyle(.primary)
-                                    .multilineTextAlignment(.center)
-                                    .minimumScaleFactor(0.5)
-                                    .lineLimit(2)
-                                    .padding(.horizontal, geo.size.width * 0.08)
-                                    .frame(height: answerHeight)
-
-                                Spacer(minLength: verticalInset)
-                            }
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        }
-                    }
-                    .contentShape(Rectangle())
-                }
                 #if os(tvOS)
+                Button(action: handlePrimaryAction) {
+                    promptContent(in: geo.size)
+                        .contentShape(Rectangle())
+                }
                 .buttonStyle(.borderless)
-                #else
-                .buttonStyle(.plain)
-                #endif
                 .frame(width: geo.size.width, height: geo.size.height)
                 .focusEffectDisabled()
                 .focused($isPromptFocused)
                 .accessibilityLabel(prompt.answerText)
                 .accessibilityHint("Shows another one")
-                .contentShape(Rectangle())
+                .onMoveCommand { direction in
+                    switch direction {
+                    case .left: showPreviousPrompt()
+                    case .right: handlePrimaryAction()
+                    default: break
+                    }
+                }
+                #else
+                promptContent(in: geo.size)
+                    .detailNavigationGestures(label: prompt.answerText, onBack: showPreviousPrompt, onForward: handlePrimaryAction)
+                #endif
 
                 #if os(tvOS)
                 if let autoPlayStartedAt {
@@ -168,6 +149,41 @@ struct RandomPromptView: View {
         }
         #endif
         .onDisappear(perform: stopAutoPlay)
+    }
+
+    @ViewBuilder
+    private func promptContent(in size: CGSize) -> some View {
+        let canvasWidth = size.width * 0.84
+        let answerSize = min(size.height * 0.085, size.width * 0.058)
+        let verticalInset = size.height * 0.03
+        let contentSpacing = size.height * 0.04
+        let answerHeight = size.height * 0.12
+        let canvasHeight = max(0, size.height - (verticalInset * 2) - (contentSpacing * 3) - answerHeight)
+
+        Group {
+            if prompt.isColourOnly {
+                colourCard
+            } else {
+                VStack(spacing: contentSpacing) {
+                    Spacer(minLength: verticalInset)
+
+                    promptSymbol(in: CGSize(width: canvasWidth, height: canvasHeight))
+                        .frame(width: canvasWidth, height: canvasHeight)
+
+                    Text(prompt.answerText)
+                        .font(.system(size: answerSize, weight: .bold, design: .default))
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(2)
+                        .padding(.horizontal, size.width * 0.08)
+                        .frame(height: answerHeight)
+
+                    Spacer(minLength: verticalInset)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
     }
 
     @ViewBuilder
@@ -244,7 +260,20 @@ struct RandomPromptView: View {
     }
 
     private func handlePrimaryAction() {
-        prompt = RandomPrompt.random(excluding: prompt)
+        earlierPrompts.append(prompt)
+        if earlierPrompts.count > 50 {
+            earlierPrompts.removeFirst()
+        }
+        prompt = laterPrompts.popLast() ?? RandomPrompt.random(excluding: prompt)
+        if isAutoPlaying {
+            scheduleNextPrompt()
+        }
+    }
+
+    private func showPreviousPrompt() {
+        guard let previous = earlierPrompts.popLast() else { return }
+        laterPrompts.append(prompt)
+        prompt = previous
         if isAutoPlaying {
             scheduleNextPrompt()
         }

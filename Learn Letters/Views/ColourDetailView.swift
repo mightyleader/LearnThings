@@ -58,7 +58,7 @@ struct ColourDetailView: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Button(action: onSpeak) {
+                Button(action: { onDetailMove(.right) }) {
                     FullScreenColourCard(card: currentColour)
                         .frame(width: geo.size.width, height: geo.size.height)
                 }

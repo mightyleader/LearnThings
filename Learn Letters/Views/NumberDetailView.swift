@@ -29,7 +29,7 @@ struct NumberDetailView: View {
             ZStack {
                 AppBackground().ignoresSafeArea()
                 
-                Button(action: onSpeak) {
+                Button(action: { onDetailMove(.right) }) {
                     VStack(alignment: .center, spacing: contentHeight * 0.04) {
                         Text(currentNumber.displayNumber)
                             .font(.system(size: numberHeight * 0.8, weight: .bold, design: .rounded))
