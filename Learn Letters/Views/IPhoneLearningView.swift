@@ -82,23 +82,12 @@ private struct IPhoneCardPager: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .largeTitle) private var wordSize: CGFloat = 44
-    @State private var selectedPage: Int
+    @State private var selectedIndex = 0
     @State private var isAutoPlaying = false
     @State private var autoPlayTimer: Timer?
     @State private var autoPlayStartedAt: Date?
 
     private let autoPlayInterval: TimeInterval = 4
-
-    /// The paged TabView cannot wrap, so the cards repeat this many times and
-    /// paging starts in the middle, on the first card.
-    private let repeats = 100
-
-    init(mode: AppMode, speaker: LetterSpeaker) {
-        self.mode = mode
-        self.speaker = speaker
-        _selectedPage = State(initialValue: 0)
-        _selectedPage = State(initialValue: cardCount * (repeats / 2))
-    }
 
     private var cardCount: Int {
         switch mode {
@@ -111,11 +100,10 @@ private struct IPhoneCardPager: View {
     }
 
     var body: some View {
-        TabView(selection: $selectedPage) {
-            ForEach(0..<cardCount * repeats, id: \.self) { page in
-                let index = page % cardCount
+        TabView(selection: $selectedIndex) {
+            ForEach(0..<cardCount, id: \.self) { index in
                 card(at: index)
-                    .tag(page)
+                    .tag(index)
                     .contentShape(Rectangle())
                     .onTapGesture {
                         advance()
@@ -139,11 +127,11 @@ private struct IPhoneCardPager: View {
             }
         }
         .onAppear {
-            speak(index: selectedPage % cardCount)
+            speak(index: selectedIndex)
         }
         .onDisappear(perform: stopAutoPlay)
-        .onChange(of: selectedPage) { _, newPage in
-            speak(index: newPage % cardCount)
+        .onChange(of: selectedIndex) { _, newIndex in
+            speak(index: newIndex)
             if isAutoPlaying {
                 autoPlayStartedAt = Date()
             }
@@ -263,7 +251,7 @@ private struct IPhoneCardPager: View {
     private func advance() {
         guard cardCount > 0 else { return }
         withAnimation(reduceMotion ? nil : .default) {
-            selectedPage = (selectedPage + 1) % (cardCount * repeats)
+            selectedIndex = (selectedIndex + 1) % cardCount
         }
     }
 
