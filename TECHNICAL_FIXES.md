@@ -77,3 +77,7 @@ It holds `ContentView`, `LetterContentView`, `NumberContentView` and the whole i
 - Archive each (the Watch app as its own archive), then Validate App (icons, privacy manifest, device families).
 - Manual: small and large iPhone, iPad portrait/landscape/split view, Apple TV remote, Watch; light and dark; VoiceOver; largest Dynamic Type; silent switch on; backgrounding during auto-play.
 - Instruments: Leaks and Time Profiler during auto-play on a real device.
+
+## Backlog (after the urgent items)
+
+- **Random mode: remove the text label** without noticeably changing the layout (e.g. hide it but keep its space). The aim is to encourage the child to name what they've learnt in the other sections. Check every platform that has Random mode. Decide at the time whether the tap-to-reveal answer stays, and keep a VoiceOver label.
