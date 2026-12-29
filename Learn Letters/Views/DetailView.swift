@@ -7,6 +7,40 @@
 
 import SwiftUI
 
+/// The letter and its word, shared by the Apple TV detail page and Random.
+struct TVLetterContent: View {
+    let card: LetterCard
+    let color: Color
+    let size: CGSize
+    var showsCaption = true
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let letterSize = size.height * AppLayout.detailLetterHeightRatio
+        let wordSize = size.height * AppLayout.detailWordHeightRatio
+
+        VStack(spacing: size.height * AppLayout.detailVStackSpacingRatio) {
+            LetterPairLabel(
+                uppercase: card.uppercaseLetter,
+                lowercase: card.lowercaseLetter,
+                separator: " ",
+                uppercaseColor: color,
+                lowercaseColor: color.opacity(colorScheme == .dark ? 0.85 : 0.55),
+                font: .system(size: letterSize, weight: .bold, design: .rounded),
+                minimumScaleFactor: 0.4,
+                horizontalInset: max(4, letterSize * 0.08)
+            )
+            .padding()
+
+            Text(card.word)
+                .font(.system(size: wordSize, weight: .bold, design: .default))
+                .foregroundStyle(.primary)
+                .opacity(showsCaption ? 1 : 0)
+        }
+        .frame(width: size.width, height: size.height)
+    }
+}
+
 struct DetailView: View {
     let currentLetter: LetterCard
     @Environment(\.colorScheme) private var colorScheme
@@ -20,31 +54,11 @@ struct DetailView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let letterSize = geo.size.height * AppLayout.detailLetterHeightRatio
-            let wordSize   = geo.size.height * AppLayout.detailWordHeightRatio
-
             ZStack {
                 AppBackground().ignoresSafeArea()
                 
                 Button(action: { onDetailMove(.right) }) {
-                    VStack(spacing: geo.size.height * AppLayout.detailVStackSpacingRatio) {
-                        LetterPairLabel(
-                            uppercase: currentLetter.uppercaseLetter,
-                            lowercase: currentLetter.lowercaseLetter,
-                            separator: " ",
-                            uppercaseColor: currentLetter.color.adapted(for: colorScheme),
-                            lowercaseColor: currentLetter.color.adapted(for: colorScheme).opacity(colorScheme == .dark ? 0.85 : 0.55),
-                            font: .system(size: letterSize, weight: .bold, design: .rounded),
-                            minimumScaleFactor: 0.4,
-                            horizontalInset: max(4, letterSize * 0.08)
-                        )
-                        .padding()
-
-                        Text(currentLetter.word)
-                            .font(.system(size: wordSize, weight: .bold, design: .default))
-                            .foregroundStyle(.primary)
-                    }
-                    .frame(width: geo.size.width, height: geo.size.height)
+                    TVLetterContent(card: currentLetter, color: currentLetter.color.adapted(for: colorScheme), size: geo.size)
                 }
                 .buttonStyle(.borderless)
                 .focused($focusedTarget, equals: .hero)

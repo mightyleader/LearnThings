@@ -1363,11 +1363,11 @@ private struct IPadPlaceholderView: View {
     }
 }
 
-private struct IPadLetterDetailView: View {
+/// iPad layout, shared by the detail page and Random.
+struct IPadLetterCard: View {
     let card: LetterCard
-    @Environment(\.colorScheme) private var colorScheme
-    let onSwipeLeft: () -> Void
-    let onSwipeRight: () -> Void
+    let color: Color
+    var showsCaption = true
 
     var body: some View {
         GeometryReader { geometry in
@@ -1376,7 +1376,7 @@ private struct IPadLetterDetailView: View {
             VStack(spacing: 28) {
                 Text(card.uppercaseLetter)
                     .font(.system(size: symbolSize, weight: .bold, design: .rounded))
-                    .foregroundStyle(card.color.adapted(for: colorScheme))
+                    .foregroundStyle(color)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1384,24 +1384,37 @@ private struct IPadLetterDetailView: View {
                 Text(card.word)
                     .font(.system(size: min(geometry.size.height * 0.08, 56), weight: .bold, design: .default))
                     .foregroundStyle(.primary)
+                    .opacity(showsCaption ? 1 : 0)
 
                 Text("\(card.uppercaseLetter)  ·  \(card.lowercaseLetter)")
                     .font(.system(size: min(geometry.size.height * 0.045, 32), weight: .semibold, design: .default))
                     .foregroundStyle(.secondary)
                     .padding(.bottom, 24)
+                    .opacity(showsCaption ? 1 : 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(32)
         }
+    }
+}
+
+private struct IPadLetterDetailView: View {
+    let card: LetterCard
+    @Environment(\.colorScheme) private var colorScheme
+    let onSwipeLeft: () -> Void
+    let onSwipeRight: () -> Void
+
+    var body: some View {
+        IPadLetterCard(card: card, color: card.color.adapted(for: colorScheme))
         .detailNavigationGestures(label: "\(card.letter) is for \(card.word)", onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 }
 
-private struct IPadNumberDetailView: View {
+/// iPad layout, shared by the detail page and Random.
+struct IPadNumberCard: View {
     let card: NumberCard
-    @Environment(\.colorScheme) private var colorScheme
-    let onSwipeLeft: () -> Void
-    let onSwipeRight: () -> Void
+    let color: Color
+    var showsCaption = true
 
     private let dotsAreaHeight: CGFloat = 180
 
@@ -1412,7 +1425,7 @@ private struct IPadNumberDetailView: View {
             VStack(spacing: 28) {
                 Text(card.displayNumber)
                     .font(.system(size: symbolSize, weight: .bold, design: .rounded))
-                    .foregroundStyle(card.color.adapted(for: colorScheme))
+                    .foregroundStyle(color)
                     .minimumScaleFactor(0.5)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1420,6 +1433,7 @@ private struct IPadNumberDetailView: View {
                 Text(card.word)
                     .font(.system(size: min(geometry.size.height * 0.08, 56), weight: .bold, design: .default))
                     .foregroundStyle(.primary)
+                    .opacity(showsCaption ? 1 : 0)
 
                 dotsForNumber(card.number)
                     .frame(height: dotsAreaHeight, alignment: .top)
@@ -1428,7 +1442,6 @@ private struct IPadNumberDetailView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(32)
         }
-        .detailNavigationGestures(label: card.word, onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 
     private func dotsForNumber(_ number: Int) -> some View {
@@ -1475,11 +1488,23 @@ private struct IPadNumberDetailView: View {
     }
 }
 
-private struct IPadShapeDetailView: View {
-    let card: ShapeCard
+private struct IPadNumberDetailView: View {
+    let card: NumberCard
     @Environment(\.colorScheme) private var colorScheme
     let onSwipeLeft: () -> Void
     let onSwipeRight: () -> Void
+
+    var body: some View {
+        IPadNumberCard(card: card, color: card.color.adapted(for: colorScheme))
+        .detailNavigationGestures(label: card.word, onBack: onSwipeRight, onForward: onSwipeLeft)
+    }
+}
+
+/// iPad layout, shared by the detail page and Random.
+struct IPadShapeCard: View {
+    let card: ShapeCard
+    let color: Color
+    var showsCaption = true
 
     var body: some View {
         GeometryReader { geometry in
@@ -1487,7 +1512,7 @@ private struct IPadShapeDetailView: View {
             let symbolSize = shapeSymbolSize(maxSize: maxSize)
 
             VStack(spacing: 28) {
-                ShapeSymbolView(kind: card.kind, color: card.color.adapted(for: colorScheme))
+                ShapeSymbolView(kind: card.kind, color: color)
                     .frame(width: symbolSize.width, height: symbolSize.height)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
 
@@ -1495,11 +1520,11 @@ private struct IPadShapeDetailView: View {
                     .font(.system(size: min(geometry.size.height * 0.08, 56), weight: .bold, design: .default))
                     .foregroundStyle(.primary)
                     .padding(.bottom, 24)
+                    .opacity(showsCaption ? 1 : 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(32)
         }
-        .detailNavigationGestures(label: card.label, onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 
     private func shapeSymbolSize(maxSize: CGFloat) -> CGSize {
@@ -1517,6 +1542,18 @@ private struct IPadShapeDetailView: View {
         default:
             return CGSize(width: maxSize, height: maxSize)
         }
+    }
+}
+
+private struct IPadShapeDetailView: View {
+    let card: ShapeCard
+    @Environment(\.colorScheme) private var colorScheme
+    let onSwipeLeft: () -> Void
+    let onSwipeRight: () -> Void
+
+    var body: some View {
+        IPadShapeCard(card: card, color: card.color.adapted(for: colorScheme))
+        .detailNavigationGestures(label: card.label, onBack: onSwipeRight, onForward: onSwipeLeft)
     }
 }
 
