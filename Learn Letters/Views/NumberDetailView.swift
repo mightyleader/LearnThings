@@ -59,7 +59,7 @@ struct TVNumberContent: View {
                         ForEach(0..<dotsPerRow, id: \.self) { col in
                             if row * dotsPerRow + col < number {
                                 Circle()
-                                    .fill(Color(white: 0.5))
+                                    .fill(color)
                                     .frame(width: dotSize, height: dotSize)
                             }
                         }

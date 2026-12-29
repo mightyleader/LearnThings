@@ -1185,7 +1185,7 @@ private struct NumberPosterGrid: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
 
-                            PosterNumberDots(number: card.number)
+                            PosterNumberDots(number: card.number, color: card.color.adapted(for: colorScheme))
                                 .frame(height: dotsAreaHeight, alignment: .top)
                                 .accessibilityHidden(true)
                         }
@@ -1326,6 +1326,7 @@ private func posterTileHeight(count: Int, columns: Int, spacing: CGFloat, availa
 
 private struct PosterNumberDots: View {
     let number: Int
+    let color: Color
 
     var body: some View {
         let dotsPerRow = number <= 5 ? max(number, 1) : 5
@@ -1339,7 +1340,7 @@ private struct PosterNumberDots: View {
                     ForEach(0..<dotsPerRow, id: \.self) { col in
                         if number > 0, row * dotsPerRow + col < number {
                             Circle()
-                                .fill(Color(white: 0.5))
+                                .fill(color)
                                 .frame(width: dotSize, height: dotSize)
                         }
                     }
@@ -1476,7 +1477,7 @@ struct IPadNumberCard: View {
                         ForEach(0..<dotsPerRow, id: \.self) { col in
                             if row * dotsPerRow + col < number {
                                 Circle()
-                                    .fill(Color(white: 0.5))
+                                    .fill(color)
                                     .frame(width: dotSize, height: dotSize)
                             }
                         }
