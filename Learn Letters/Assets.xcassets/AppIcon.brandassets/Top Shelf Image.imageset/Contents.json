@@ -1,12 +1,12 @@
 {
   "images" : [
     {
-      "filename" : "Normal1x.png",
+      "filename" : "Normal@1x.png",
       "idiom" : "tv",
       "scale" : "1x"
     },
     {
-      "filename" : "Normal2x.png",
+      "filename" : "Normal@2x.png",
       "idiom" : "tv",
       "scale" : "2x"
     }
