@@ -1,0 +1,24 @@
+Learn Things privacy policy
+
+Learn Things is published by Rob Stearn. Last updated: 30 December 2026.
+
+Summary
+Learn Things does not collect, store on a server or share any personal information.
+
+What the app does not do
+It has no accounts, adverts, in-app purchases, analytics or tracking. It does not use the camera, microphone, location, contacts or photos, and it does not send any information from your device to us or to anyone else.
+
+What stays on your device
+The app remembers two settings: whether spoken words are on, and which voice you chose. They are saved by your device only. Deleting the app removes them. Speech is produced by the voices built into your device.
+
+Children
+Learn Things is made for young children. Because no information is collected, none is collected from children.
+
+Information from Apple
+If you have chosen in your device settings to share analytics with app developers, Apple may give us crash and usage reports. These are provided by Apple under its own privacy policy and do not tell us who you are.
+
+Changes
+If the app ever changes how it handles information, this policy will be updated first, with a new date.
+
+Contact
+Questions about privacy: [CONTACT EMAIL]
