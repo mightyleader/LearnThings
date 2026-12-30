@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E30000000000000000000001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E30000000000000000000002 /* AppIcon.icon */; };
 		F20000000000000000000001 /* ShapeSymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC4635FFF3B8E3004BEBA5 /* ShapeSymbolView.swift */; };
 		F10000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* PrivacyInfo.xcprivacy */; };
 		D4EC46320FF3B8E3004BEBA5 /* Learn_ThingsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC46336FF3B8E3004BEBA5 /* Learn_ThingsApp.swift */; };
@@ -77,6 +78,7 @@
 		D4EC46346FF3B8E3004BEBA5 /* LetterColors.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LetterColors.txt; sourceTree = "<group>"; };
 		D4EC46347FF3B8E3004BEBA5 /* LetterWords.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = LetterWords.txt; sourceTree = "<group>"; };
 		D4EC46348FF3B8E3004BEBA5 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E30000000000000000000002 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = folder.iconcomposer.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		D4EC4635DFF3B8E3004BEBA5 /* LearningPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningPalette.swift; sourceTree = "<group>"; };
 		D4EC4635EFF3B8E3004BEBA5 /* ShapeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeCard.swift; sourceTree = "<group>"; };
 		D4EC4635FFF3B8E3004BEBA5 /* ShapeSymbolView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShapeSymbolView.swift; sourceTree = "<group>"; };
@@ -214,6 +216,7 @@
 				D4EC46346FF3B8E3004BEBA5 /* LetterColors.txt */,
 				D4EC46347FF3B8E3004BEBA5 /* LetterWords.txt */,
 				D4EC46348FF3B8E3004BEBA5 /* Assets.xcassets */,
+				E30000000000000000000002 /* AppIcon.icon */,
 				F10000000000000000000002 /* PrivacyInfo.xcprivacy */,
 			);
 			sourceTree = "<group>";
@@ -314,6 +317,7 @@
 				D4EC46330FF3B8E3004BEBA5 /* LetterColors.txt in Resources */,
 				D4EC46331FF3B8E3004BEBA5 /* LetterWords.txt in Resources */,
 				D4EC46332FF3B8E3004BEBA5 /* Assets.xcassets in Resources */,
+				E30000000000000000000001 /* AppIcon.icon in Resources */,
 				F10000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 				D4EC46333FF3B8E3004BEBA5 /* (null) in Resources */,
 				D4EC46334FF3B8E3004BEBA5 /* (null) in Resources */,
