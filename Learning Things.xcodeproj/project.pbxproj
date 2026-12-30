@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E30000000000000000000003 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E30000000000000000000002 /* AppIcon.icon */; };
 		E30000000000000000000001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E30000000000000000000002 /* AppIcon.icon */; };
 		F20000000000000000000001 /* ShapeSymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC4635FFF3B8E3004BEBA5 /* ShapeSymbolView.swift */; };
 		F10000000000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000002 /* PrivacyInfo.xcprivacy */; };
@@ -332,6 +333,7 @@
 				E10000000000000000000008 /* LetterWords.txt in Resources */,
 				E10000000000000000000009 /* LetterColors.txt in Resources */,
 				E20000000000000000000001 /* Assets.xcassets in Resources */,
+				E30000000000000000000003 /* AppIcon.icon in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
