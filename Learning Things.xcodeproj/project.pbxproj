@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E40000000000000000000001 /* Learning Things Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = E1000000000000000000000F /* Learning Things Watch App.app */; platformFilters = (ios, ); settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E30000000000000000000003 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E30000000000000000000002 /* AppIcon.icon */; };
 		E30000000000000000000001 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E30000000000000000000002 /* AppIcon.icon */; };
 		F20000000000000000000001 /* ShapeSymbolView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4EC4635FFF3B8E3004BEBA5 /* ShapeSymbolView.swift */; };
@@ -56,6 +57,30 @@
 		E10000000000000000000009 /* LetterColors.txt in Resources */ = {isa = PBXBuildFile; fileRef = D4EC46346FF3B8E3004BEBA5 /* LetterColors.txt */; };
 		E20000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000002 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		E40000000000000000000004 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D4EC461C2FF3B8E1004BEBA5 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E10000000000000000000013;
+			remoteInfo = "Learning Things Watch App";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E40000000000000000000002 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				E40000000000000000000001 /* Learning Things Watch App.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		F10000000000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -242,10 +267,12 @@
 				D4EC46202FF3B8E1004BEBA5 /* Sources */,
 				D4EC46212FF3B8E1004BEBA5 /* Frameworks */,
 				D4EC46222FF3B8E1004BEBA5 /* Resources */,
+				E40000000000000000000002 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				E40000000000000000000003 /* PBXTargetDependency */,
 			);
 			name = "Learning Things";
 			packageProductDependencies = (
@@ -391,6 +418,15 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		E40000000000000000000003 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = E10000000000000000000013 /* Learning Things Watch App */;
+			targetProxy = E40000000000000000000004 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		D4EC462D2FF3B8E2004BEBA5 /* Debug */ = {
@@ -611,12 +647,13 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Learn Things";
-				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "cocoadelica.co.uk.Learning-Things";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "cocoadelica.co.uk.Learning-Things.watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SKIP_INSTALL = NO;
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
@@ -637,12 +674,13 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Learn Things";
-				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = "cocoadelica.co.uk.Learning-Things";
+				INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "cocoadelica.co.uk.Learning-Things.watchkitapp";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = watchos;
-				SKIP_INSTALL = NO;
+				SKIP_INSTALL = YES;
 				SUPPORTED_PLATFORMS = "watchos watchsimulator";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;

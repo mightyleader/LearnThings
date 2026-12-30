@@ -18,11 +18,11 @@ Work on the feature branch, one commit per numbered item. Priority: P0 = will bl
 - Verify with Xcode's Validate App.
 
 ### 3. Watch app packaging
-- **Decision made: the Watch app stays separate and installable without the iPhone app.** Do not embed it in the iOS target.
-- Current setup already matches this: standalone target (`INFOPLIST_KEY_WKWatchOnly = YES`, bundle id `cocoadelica.co.uk.Learning-Things.watchkitapp`) with no embed phase or dependency. Keep it that way.
-- Needed for release: its own App Store Connect app record (the bundle id must be registered; confirm the `.watchkitapp` suffix is what you want as a standalone ID, since a watch-only app doesn't require it), its own listing (name, description, watch screenshots, privacy policy URL, age rating, App Privacy answers) and its own `PrivacyInfo.xcprivacy`.
-- Confirm there is no iOS companion dependency (`WKCompanionAppBundleIdentifier` must not be set) and that the Watch target bundles everything it needs (`LetterWords.txt`, `LetterColors.txt`, assets, and any shared Swift files via target membership), since it can't rely on the iPhone app.
-- Version and build numbers are independent of the iOS app, so keep them tracked separately.
+- **Decision made (replaces the earlier "keep separate"): one App Store listing.** The iOS app embeds the Watch app, and the Watch app runs independently, so it can be installed on a watch without the iPhone app.
+- Done in the project: "Embed Watch Content" phase and target dependency (iOS only, not tvOS), `WKCompanionAppBundleIdentifier`, `WKRunsIndependentlyOfCompanionApp = YES`, `SKIP_INSTALL = YES` on the Watch target.
+- Keep the Watch app's version and build number equal to the iOS app's.
+- Keep the Watch target self-contained (`LetterWords.txt`, `LetterColors.txt`, assets); it must not rely on the iPhone app.
+- Still needed: Apple Watch screenshots and description on the iOS record in App Store Connect; check installing on a real watch without the iPhone app.
 
 ### 4. Privacy manifest
 - Add `PrivacyInfo.xcprivacy` to the app target (and the Watch target) declaring `NSPrivacyAccessedAPICategoryUserDefaults` with reason `CA92.1` (`@AppStorage` / `UserDefaults` store voice settings). No tracking, no collected data, empty tracking domains.
@@ -74,7 +74,7 @@ It holds `ContentView`, `LetterContentView`, `NumberContentView` and the whole i
 
 ## Verification checklist
 - Clean build of every scheme: iOS (iPhone and iPad), tvOS, watchOS (simulator and device).
-- Archive each (the Watch app as its own archive), then Validate App (icons, privacy manifest, device families).
+- Archive each (the Watch app is inside the iOS archive), then Validate App (icons, privacy manifest, device families).
 - Manual: small and large iPhone, iPad portrait/landscape/split view, Apple TV remote, Watch; light and dark; VoiceOver; largest Dynamic Type; silent switch on; backgrounding during auto-play.
 - Instruments: Leaks and Time Profiler during auto-play on a real device.
 
