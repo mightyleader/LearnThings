@@ -1,155 +1,52 @@
-# Learning Things
+# Learn Things
 
-Learning Things is a SwiftUI learning app for young children across Apple TV, iPhone, and iPad. It uses large visuals, simple navigation, and spoken prompts to support early learning across letters, numbers, shapes, colours, and mixed practice.
+An offline flashcard app that helps young children learn letters, numbers, shapes and colours, on iPhone, iPad, Apple TV and Apple Watch. No accounts, adverts or data collection.
 
-## Features
+## Modes
 
-### Learning modes
+- **Letters:** A to Z, each with a matching word
+- **Numbers:** 0 to 10, with counting dots
+- **Shapes:** 15 shapes, drawn in SwiftUI
+- **Colours:** named colours
+- **Random:** a surprise card with no written answer, so the child names what they see (not on Apple Watch)
 
-- **Letters**
-  - Browse A–Z.
-  - See large uppercase and lowercase letters with a matching word.
-  - Hear the letter name and a spoken phrase.
+## Platforms
 
-- **Numbers**
-  - Browse 0–10.
-  - See the number word and matching quantity dots.
-  - Hear the number name and spoken phrase.
+| Platform | Layout | Moving between cards |
+|---|---|---|
+| iPhone | List of modes, then full-screen cards | Swipe either way, or tap to go forward |
+| iPad | Sidebar with a grid of items for each mode | Swipe either way, or tap to go forward |
+| Apple TV | Mode menu, grids and full-screen cards | Siri Remote swipe or click; Play/Pause for auto-play; Menu to go back |
+| Apple Watch | List of modes, then cards | Digital Crown, swipe or tap |
 
-- **Shapes**
-  - Explore 15 shapes including circle, oval, triangle, square, rectangle, diamond, arrow, heart, crescent, star, cloud, pentagon, hexagon, octagon, and rhombus.
-  - Uses custom SwiftUI shape rendering rather than SF Symbols for the learning content.
+iPhone, iPad and Apple TV speak the words, with a choice of voice, and offer auto-play. The Watch app has neither.
 
-- **Colours**
-  - Browse named colours with contrast-aware labels.
-  - Colour detail fills the content area with the selected colour.
+Minimum versions: iOS 17, tvOS 17, watchOS 10. Light and dark appearances are supported.
 
-- **Random**
-  - Generates a random coloured letter, number, or shape.
-  - Reveal the answer on tap/select.
-  - Advance to the next prompt with another tap/select.
-  - Excludes grey, black, and white from the random colour pool for visibility.
+## Building
 
-### Voice and speech
+Open `Learning Things.xcodeproj` in Xcode.
 
-Speech is powered by `AVSpeechSynthesizer`.
+| Scheme | Builds |
+|---|---|
+| Learning Things | iPhone, iPad and Apple TV. The iOS build also embeds the Watch app. |
+| Learning Things Watch App | The Watch app on its own |
 
-- Voices can be turned on or off.
-- A voice can be selected from the voices available on the current device.
-- Voice selection persists across launches.
-- Voice previews are available in the voice picker.
-- All speech is suppressed when voices are turned off.
+The project, targets and folders still use the earlier names "Learning Things" and "Learn Letters". The name users see is "Learn Things".
 
-Speech is used throughout the app for:
+## Layout
 
-- letters
-- numbers
-- shapes
-- colours
-- voice previews
+- `Learn Letters/` - iPhone, iPad and Apple TV app
+  - `ContentView.swift` - root view, TV letters and numbers screens, and the iPad interface
+  - `Models/` - letter, number, shape and colour data
+  - `Views/` - the other screens, and shared pieces in `Views/Components/`
+  - `Services/LetterSpeaker.swift` - speech and voice choice
+  - `Utilities/` - palette and layout helpers
+  - `LetterWords.txt`, `LetterColors.txt` - letter content, also bundled in the Watch app
+- `Learn Letters Watch/` - Apple Watch app
+- `AppStore/` - listing text, web pages and screenshots
+- `Posters/` - printable poster artwork for reference
 
-## Platform behaviour
+## Releasing
 
-### Apple TV
-
-The tvOS experience is designed for the Apple TV remote.
-
-- Move with the directional controls.
-- Press **Select** to open an item.
-- In detail view, use **Left** and **Right** to move between items.
-- Press **Play/Pause** to start or stop auto-play where supported.
-- Press **Menu/Back** to return from detail to grid, then back to the mode selector.
-
-### iPhone
-
-- Uses the mode-selection flow and grid/detail navigation.
-- Uses touch as the primary interaction model.
-- Shares the legacy grid/detail structure with tvOS-style content flows.
-
-### iPad
-
-- Uses a dedicated split-view interface built with `NavigationSplitView`.
-- Shows learning modes in the sidebar, then the items for the selected mode.
-- Uses larger sidebar rows, icons, and labels sized for easier child interaction.
-- Shows poster-style placeholder pages for **Letters**, **Numbers**, **Shapes**, and **Colours** before an individual item is selected.
-- Poster items can be tapped directly to open the matching detail view and sync the sidebar selection.
-- Detail views support horizontal swipe navigation.
-- Detail views also support left/right tap zones for previous/next navigation.
-- Sidebar rows include visual previews for shapes and colours.
-- Selection styling is tuned for both light and dark mode.
-
-## Navigation behaviour
-
-### Auto-play
-
-Letters and numbers support auto-play.
-
-- **Grid view:** advances every 1 second
-- **Detail view:** advances every 4 seconds
-
-Auto-play stops when the user manually navigates or switches views.
-
-### Tap and swipe navigation
-
-- On iPad detail views, swiping left/right moves between adjacent items.
-- On iPad detail views, tapping the left side moves to the previous item and tapping the right side moves to the next item.
-- In the random prompt mode, tapping reveals the answer first and then advances to another prompt.
-
-## Data and assets
-
-- Letter words are loaded from `Learn Letters/LetterWords.txt` with fallback data in code.
-- Colours are centralized in `Learn Letters/Utilities/LearningPalette.swift`.
-- App icons and platform artwork live in `Learn Letters/Assets.xcassets/`.
-- Poster reference artwork lives in `Posters/`.
-
-## Project structure
-
-Main source code lives in `Learn Letters/`.
-
-### Key folders
-
-- `Models/`
-  - learning data models for letters, numbers, shapes, and colours
-- `Views/`
-  - mode selection, grid/detail screens, random prompt, and voice settings
-- `Views/Components/`
-  - reusable UI pieces including shape rendering and styled letter labels
-- `Services/`
-  - speech synthesis and voice management
-- `Utilities/`
-  - layout constants, palette helpers, and orientation handling
-
-### Important files
-
-- `Learn Letters/ContentView.swift`
-  - main app orchestration and the iPad split-view implementation
-- `Learn Letters/Services/LetterSpeaker.swift`
-  - voice selection, preview, persistence, and speech output
-- `Learn Letters/Views/ModeSelectionView.swift`
-  - starting screen for learning modes and voice settings
-- `Learn Letters/Views/RandomPromptView.swift`
-  - mixed random practice mode
-
-## Requirements
-
-- Xcode with SwiftUI support
-- Apple platform SDKs for iOS and tvOS
-
-The project is currently configured for:
-
-- **iOS:** 26.0+
-- **tvOS:** 26.5+
-
-## Running the project
-
-1. Open `Learning Things.xcodeproj` in Xcode.
-2. Select the shared **Learning Things** scheme.
-3. Choose an iPhone, iPad, or Apple TV simulator/device.
-4. Build and run.
-
-## Notes
-
-- The app uses Apple system typography rather than bundled custom fonts.
-- Voice availability depends on what is installed on the device.
-- Some UI behaviour differs intentionally between tvOS, iPhone, and iPad to better fit each platform.
-- The iPad experience is landscape-only and uses a distinct interface from the legacy iPhone/tvOS flow.
+The Watch app ships inside the iOS archive under one App Store listing, so its version and build number must match the iOS app's. Apple TV is archived separately. Check the Organizer shows today's archive and the expected build number before uploading.
