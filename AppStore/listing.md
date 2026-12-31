@@ -67,7 +67,14 @@ The app has no encryption of its own, so the answer is that it uses **no non-exe
 > Learn Things is an offline flashcard app for young children. No account or sign-in is needed. It collects no data and has no links, purchases or adverts. The Apple Watch app runs independently of the iPhone app.
 
 ## Screenshots
-Needed for iPhone, iPad, Apple TV and Apple Watch. Not yet made.
+In `screenshots/`, taken from simulators, with no transparency. Upload each folder to its matching slot, in file-name order.
+
+| Folder | Slot | Size |
+|---|---|---|
+| `iphone` | iPhone, large display | 1320 × 2868 |
+| `ipad` | iPad 13" | 2064 × 2752 |
+| `appletv` | Apple TV | 3840 × 2160 |
+| `watch` | Apple Watch (Series 10 to 12) | 416 × 496 |
 
 ## Accessibility labels
 Leave unclaimed until VoiceOver and large text have been tried on real devices.
