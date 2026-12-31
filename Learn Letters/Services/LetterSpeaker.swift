@@ -50,18 +50,20 @@ struct SpeechVoiceOption: Identifiable, Hashable {
 }
 
 @MainActor
-final class LetterSpeaker: ObservableObject {
+final class LetterSpeaker: NSObject, ObservableObject {
 
     private let synthesizer = AVSpeechSynthesizer()
     private var preferredVoice: AVSpeechSynthesisVoice?
-    private var previewVoiceIdentifier: String?
+    /// The voice whose sample is playing, if any.
+    @Published private(set) var previewingVoiceIdentifier: String?
+    private var previewUtteranceID: ObjectIdentifier?
+    private var interruptionObserver: AnyCancellable?
     private let allVoices: [AVSpeechSynthesisVoice]
     @Published private(set) var selectedVoiceIdentifier: String?
     @Published var isSpeechEnabled = true {
         didSet {
             if !isSpeechEnabled {
-                synthesizer.stopSpeaking(at: .immediate)
-                previewVoiceIdentifier = nil
+                stopSpeaking()
             }
         }
     }
@@ -89,7 +91,11 @@ final class LetterSpeaker: ObservableObject {
             .sorted(by: Self.voiceSort)
             .map(Self.makeVoiceOption)
 
+        super.init()
+
+        synthesizer.delegate = self
         configureAudioSession()
+        observeInterruptions()
 
         selectVoice(identifier: preferredVoiceIdentifier)
     }
@@ -104,8 +110,7 @@ final class LetterSpeaker: ObservableObject {
             chosenVoice = Self.bestVoice(from: allVoices)
         }
 
-        synthesizer.stopSpeaking(at: .immediate)
-        previewVoiceIdentifier = nil
+        stopSpeaking()
         preferredVoice = chosenVoice
         selectedVoiceIdentifier = chosenVoice?.identifier
         if let chosenVoice {
@@ -120,31 +125,27 @@ final class LetterSpeaker: ObservableObject {
     func previewVoice(identifier: String) {
         guard isSpeechEnabled else { return }
 
-        if previewVoiceIdentifier == identifier, synthesizer.isSpeaking {
-            synthesizer.stopSpeaking(at: .immediate)
-            previewVoiceIdentifier = nil
+        if previewingVoiceIdentifier == identifier {
+            stopSpeaking()
             return
         }
 
         guard let voice = allVoices.first(where: { $0.identifier == identifier }) else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
-        previewVoiceIdentifier = identifier
+        stopSpeaking()
+        previewingVoiceIdentifier = identifier
         let utterance = AVSpeechUtterance(string: "Hello! Let's learn our letters and numbers together. A is for apple.")
         utterance.voice = voice
         utterance.rate = Float(wordRate)
         utterance.pitchMultiplier = Float(pitch)
+        previewUtteranceID = ObjectIdentifier(utterance)
         synthesizer.speak(utterance)
-    }
-
-    func isPreviewingVoice(identifier: String) -> Bool {
-        previewVoiceIdentifier == identifier && synthesizer.isSpeaking
     }
 
     func speak(letterFor letter: LetterCard) {
         guard isSpeechEnabled else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        stopSpeaking()
         
         let utterance = AVSpeechUtterance(string: "\(letter.letter).")
         utterance.voice = preferredVoice
@@ -157,7 +158,7 @@ final class LetterSpeaker: ObservableObject {
     func speak(phraseFor letter: LetterCard) {
         guard isSpeechEnabled else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        stopSpeaking()
         
         let utterance = AVSpeechUtterance(string: "\(letter.letter).")
         utterance.voice = preferredVoice
@@ -177,7 +178,7 @@ final class LetterSpeaker: ObservableObject {
     func speak(numberFor number: NumberCard) {
         guard isSpeechEnabled else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        stopSpeaking()
         
         let utterance = AVSpeechUtterance(string: "\(number.displayNumber).")
         utterance.voice = preferredVoice
@@ -190,7 +191,7 @@ final class LetterSpeaker: ObservableObject {
     func speak(phraseFor number: NumberCard) {
         guard isSpeechEnabled else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        stopSpeaking()
         
         let utterance = AVSpeechUtterance(string: "\(number.displayNumber).")
         utterance.voice = preferredVoice
@@ -204,7 +205,7 @@ final class LetterSpeaker: ObservableObject {
     func speak(shapeFor shape: ShapeCard) {
         guard isSpeechEnabled else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        stopSpeaking()
 
         let utterance = AVSpeechUtterance(string: "\(shape.label).")
         utterance.voice = preferredVoice
@@ -217,7 +218,7 @@ final class LetterSpeaker: ObservableObject {
     func speak(phraseFor shape: ShapeCard) {
         guard isSpeechEnabled else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        stopSpeaking()
 
         let utterance = AVSpeechUtterance(string: "\(shape.label).")
         utterance.voice = preferredVoice
@@ -231,7 +232,7 @@ final class LetterSpeaker: ObservableObject {
     func speak(colourFor colour: ColourCard) {
         guard isSpeechEnabled else { return }
 
-        synthesizer.stopSpeaking(at: .immediate)
+        stopSpeaking()
 
         let utterance = AVSpeechUtterance(string: "\(colour.label).")
         utterance.voice = preferredVoice
@@ -251,7 +252,27 @@ final class LetterSpeaker: ObservableObject {
 
     func stopSpeaking() {
         synthesizer.stopSpeaking(at: .immediate)
-        previewVoiceIdentifier = nil
+        previewingVoiceIdentifier = nil
+        previewUtteranceID = nil
+    }
+
+    /// Stops rather than pauses on a call, Siri or an alarm: a half-spoken card is no use afterwards.
+    private func observeInterruptions() {
+        interruptionObserver = NotificationCenter.default
+            .publisher(for: AVAudioSession.interruptionNotification)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] notification in
+                guard let rawType = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      AVAudioSession.InterruptionType(rawValue: rawType) == .began else { return }
+                self?.stopSpeaking()
+            }
+    }
+
+    private func utteranceEnded(_ id: ObjectIdentifier) {
+        // Ignore late callbacks from a sample that has already been replaced.
+        guard id == previewUtteranceID else { return }
+        previewingVoiceIdentifier = nil
+        previewUtteranceID = nil
     }
 
     private static func makeVoiceOption(from voice: AVSpeechSynthesisVoice) -> SpeechVoiceOption {
@@ -304,4 +325,16 @@ final class LetterSpeaker: ObservableObject {
         return candidates.sorted(by: voiceSort).first
     }
     
+}
+
+extension LetterSpeaker: AVSpeechSynthesizerDelegate {
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        Task { @MainActor in utteranceEnded(id) }
+    }
+
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        let id = ObjectIdentifier(utterance)
+        Task { @MainActor in utteranceEnded(id) }
+    }
 }

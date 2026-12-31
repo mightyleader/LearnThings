@@ -79,14 +79,16 @@ struct VoiceSelectionView: View {
                         }
                         .buttonStyle(.plain)
 
+                        let isPlaying = speaker.previewingVoiceIdentifier == voice.identifier
+
                         Button {
                             speaker.previewVoice(identifier: voice.identifier)
                         } label: {
-                            Image(systemName: "speaker.wave.2.fill")
+                            Image(systemName: isPlaying ? "stop.fill" : "speaker.wave.2.fill")
                                 .frame(minWidth: 44, minHeight: 44)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel("Play sample for \(voice.name)")
+                        .accessibilityLabel(isPlaying ? "Stop sample for \(voice.name)" : "Play sample for \(voice.name)")
                         .disabled(!voicesEnabled)
                         .opacity(voicesEnabled ? 1.0 : 0.35)
                     }
