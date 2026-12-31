@@ -32,7 +32,7 @@ struct ShapeGridView: View {
                 let rows = CGFloat(Int(ceil(Double(shapes.count) / Double(columns))))
                 let cellWidth = (geo.size.width - hPad * 2 - gap * (cols - 1)) / cols
                 let cellHeight = (contentHeight - vPad * 2 - gap * (rows - 1)) / rows
-                let labelSize = min(cellHeight * 0.20, cellWidth * 0.105)
+                let labelSize = min(cellHeight * 0.17, cellWidth * 0.105)
 
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.fixed(cellWidth), spacing: gap), count: columns),
@@ -40,14 +40,18 @@ struct ShapeGridView: View {
                 ) {
                     ForEach(Array(shapes.enumerated()), id: \.element.id) { index, item in
                         let isFocused = focusedTarget == .tile(item.id)
-                        let symbolSize = symbolFrame(for: item.kind, in: CGSize(width: cellWidth, height: cellHeight))
+                        // Sized so the tallest symbol, the gap and the label all fit inside the focus highlight.
+                        let symbolBase = min(cellWidth, cellHeight * 0.86)
+                        let symbolSize = symbolFrame(for: item.kind, base: symbolBase)
 
                         Button {
                             onSelectTile(index)
                         } label: {
-                            VStack(spacing: cellHeight * 0.10) {
+                            VStack(spacing: cellHeight * 0.05) {
                                 ShapeSymbolView(kind: item.kind, color: item.color.adapted(for: colorScheme))
                                     .frame(width: symbolSize.width, height: symbolSize.height)
+                                    // A shared slot height keeps the labels in each row level.
+                                    .frame(height: symbolBase * 0.74)
 
                                 Text(item.label)
                                     .font(.system(size: labelSize, weight: .semibold, design: .default))
@@ -91,9 +95,7 @@ struct ShapeGridView: View {
         .focusEffectDisabled(true)
     }
 
-    private func symbolFrame(for kind: ShapeKind, in cell: CGSize) -> CGSize {
-        let base = min(cell.width, cell.height)
-
+    private func symbolFrame(for kind: ShapeKind, base: CGFloat) -> CGSize {
         switch kind {
         case .circle:
             return CGSize(width: base * 0.72, height: base * 0.72)
